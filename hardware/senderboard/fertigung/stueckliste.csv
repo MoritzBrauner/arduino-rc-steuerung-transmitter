@@ -1,0 +1,21 @@
+﻿Pos;Menge;Referenzen;Wert;Beschreibung;Bauform;Bestellhinweis
+1;1;U1;Arduino Nano;Steckplatz Arduino Nano (ATmega328P, 5 V): 2 Buchsenleisten 1x15, Reihenabstand 15,24 mm, USB unten;Arduino_Nano_Sockel;"2x Buchsenleiste 1x15, RM 2,54, gerade (oder 1x40 auf 15 kuerzen); Nano selbst ist vorhanden"
+2;1;U2;nRF24L01+PA+LNA;Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4, Modul zeigt nach oben;nRF24L01_PA_LNA_Buchse_2x04;"1x Buchsenleiste 2x4, RM 2,54, gerade; Modul vorhanden"
+3;1;U3;MCP1700-3302E/TO;Spannungsregler 3,3 V / 250 mA fuer das Funkmodul, aus +5 V des Nano (TO-92: 1 GND, 2 IN, 3 OUT);TO-92_Inline_Wide;Microchip MCP1700-3302E/TO (TO-92)
+4;1;J1;PWR;Schraubklemme 2-pol. RM 5,08 fuer den Akku: 1 = Plus (6,5..12 V), 2 = GND;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Phoenix MKDS 1,5/2-5,08 oder kompatibel (z. B. AKL 101-02)
+5;1;J2;SCHALTER_L;Stecker Schalter links (Z-Achse), JST XH 2-pol.: 1 = +5 V (rot), 2 = Signal (weiss);JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;JST B2B-XH-A (stehend)
+6;1;J3;POTI_LX;Stecker Poti links X, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss);JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend)
+7;1;J4;POTI_LY;Stecker Poti links Y, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss);JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend)
+8;1;J5;SCHALTER_R;Stecker Schalter rechts (Z-Achse), JST XH 2-pol.: 1 = +5 V (rot), 2 = Signal (weiss);JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;JST B2B-XH-A (stehend)
+9;1;J6;POTI_RX;Stecker Poti rechts X, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss);JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend)
+10;1;J7;POTI_RY;Stecker Poti rechts Y, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss);JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend)
+11;1;D1;1N5817;Schottky-Diode 1 A / 20 V: Akku -> VIN des Nano, Verpolschutz (Ring = Kathode);D_DO-41_SOD81_P7.62mm_Horizontal;1N5817 (DO-41)
+12;5;C1 C2 C3 C4 C8;100 nF;C1: Keramik am Schleifer Poti LX (A0 -> GND), glaettet die Messung | C2: Keramik am Schleifer Poti LY (A1 -> GND) | C3: Keramik am Schleifer Poti RX (A3 -> GND) | C4: Keramik am Schleifer Poti RY (A4 -> GND) | C8: Keramik direkt an der nRF-Buchse (VCC -> GND);C_Disc_D3.0mm_W2.0mm_P2.50mm;Keramik 100 nF / 50 V, RM 2,5
+13;1;C5;10 µF/16V;Elko Eingang MCP1700 (+5 V);CP_Radial_D5.0mm_P2.00mm;Elko 10 uF / 16 V radial, D 5 mm, RM 2
+14;1;C6;1 µF;Keramik Ausgang MCP1700 (laut Datenblatt mind. 1 uF);C_Disc_D3.0mm_W2.0mm_P2.50mm;Keramik 1 uF / 25..50 V (X7R), RM 2,5
+15;1;C7;100 µF/16V;Elko am Funkmodul (3,3 V RF, faengt Sendespitzen ab);CP_Radial_D6.3mm_P2.50mm;Elko 100 uF / 16 V radial, D 6,3 mm, RM 2,5
+16;2;R1 R2;10k;R1: Widerstand 10k, Pull-down Schalter links (A2): offen = LOW | R2: Widerstand 10k, Pull-down Schalter rechts (A5): offen = LOW;0207 liegend, Lochabstand 7,62 mm;Metallschicht 1/4 W (0207), 1 % oder 5 %
+17;3;H1 H2 H3;M3;"Befestigungsloch M3 (3,2 mm, ohne Kupfer), optional; unten rechts sitzt die Akku-Klemme";MountingHole_3.2mm_M3;M3-Schraube + Abstandshalter (nicht bei JLC bestellen)
++;2;-;JST XHP-2;"Kabelseite Schalter J2, J5: Gehaeuse XHP-2 + 2 Crimpkontakte SXH-001T-P0.6 (oder fertig konfektionierte XH-Kabel); Pin 1 rot (+5 V), Pin 2 weiss (Signal)";-;JST XHP-2 + SXH-001T-P0.6
++;4;-;JST XHP-3;"Kabelseite Potis J3, J4, J6, J7: Gehaeuse XHP-3 + 3 Crimpkontakte SXH-001T-P0.6; Reihenfolge wie Servokabel: Pin 1 schwarz (GND), Pin 2 rot (+5 V), Pin 3 weiss (Schleifer)";-;JST XHP-3 + SXH-001T-P0.6
++;3;-;Abstandshalter M3;Befestigung H1-H3 (optional), mind. 5 mm hoch (Loetstellen unten);-;M3-Abstandsbolzen + Schrauben, Kopf max. 6 mm (oder Nylon)

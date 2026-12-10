@@ -1,0 +1,7 @@
+# Lokale KiCad-Dateien (Fensterlage, Sperren, Sicherungen)
+*.kicad_prl
+*.lck
+*-backups/
+_autosave-*
+fp-info-cache
+__pycache__/
