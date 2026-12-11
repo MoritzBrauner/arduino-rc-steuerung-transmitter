@@ -4,11 +4,11 @@ Prueft design.py und senderboard.kicad_pcb gegen die Quellen (Aufruf mit dem KiC
 
     "C:/Users/braun/AppData/Local/Programs/KiCad/10.0/bin/python.exe" check_design.py
 
-  1. Quellen: include/pins.h (Arduino-Pins), src/main.cpp (analogRead/digitalRead, RF24-Pins, kein
+  1. Quellen: include/config.h (Arduino-Pins), src/main.cpp (analogRead/digitalRead, RF24-Pins, kein
      Pull-up an den Schaltern), Symbol MCU_Module:Arduino_Nano_v3.x (Pinnamen) und die Steckertabelle
      in README.md werden geparst und mit design.py verglichen.
-  2. Tabelle pins.h-Name <-> Arduino-Pin <-> Nano-Pad <-> Netz <-> Steckerpin (README und Platine).
-  3. Platine: jedes Pad hat das Netz aus design.py; Pinbelegung gepolter Teile (MCP1700, Diode, Elkos,
+  2. Tabelle config.h-Name <-> Arduino-Pin <-> Nano-Pad <-> Netz <-> Steckerpin (README und Platine).
+  3. Platine: jedes Pad hat das Netz aus design.py; Pinbelegung gepolter Teile (LF33, Diode, Elkos,
      XH-Pin 1, Klemme), nRF-Pads wie RF_Module:nRF24L01_Breakout, Lage von Modul und Nano.
   4. Mechanik gegen hardware/Skizze_PCB.FCStd: Aussenmass, Lage der nRF-Leiste (Abstaende zu den Kanten
      duerfen nicht groesser werden), Nano; Bauhoehen unter Modul/Nano und an der USB-Buchse, Restringe.
@@ -31,7 +31,7 @@ import make_pcb as M  # noqa: E402
 import make_sch  # noqa: E402
 
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
-PINS_H = os.path.join(REPO, "include", "pins.h")
+CONFIG_H = os.path.join(REPO, "include", "config.h")
 MAIN_CPP = os.path.join(REPO, "src", "main.cpp")
 SKIZZE = os.path.join(REPO, "hardware", "Skizze_PCB.FCStd")
 README = os.path.join(HERE, "README.md")
@@ -48,12 +48,12 @@ def fail(msg):
 # Quellen
 # ---------------------------------------------------------------------------
 def parse_pins_h():
-    txt = open(PINS_H, encoding="utf-8").read()
+    txt = open(CONFIG_H, encoding="utf-8").read()
     return dict(re.findall(r"constexpr\s+uint8_t\s+(\w+)\s*=\s*(A?\d+)\s*;", txt))
 
 
 def arduino_pin(name, value):
-    """pins.h-Wert -> Arduino-Pinname. Zahlen bei analogRead-Pins sind Analogkanaele (0 -> A0)."""
+    """config.h-Wert -> Arduino-Pinname. Zahlen bei analogRead-Pins sind Analogkanaele (0 -> A0)."""
     if value.startswith("A"):
         return value
     if name in design.ANALOG_CHANNEL_NAMES:
@@ -119,9 +119,9 @@ def main():
     print("1. Quellen")
     pins = parse_pins_h()
     cpp = parse_main_cpp()
-    print("   pins.h: %s" % ", ".join("%s=%s" % kv for kv in pins.items()))
+    print("   config.h: %s" % ", ".join("%s=%s" % kv for kv in pins.items()))
     if set(pins) != set(design.PIN_MAP):
-        fail("pins.h-Namen %s != design.PIN_MAP %s" % (sorted(pins), sorted(design.PIN_MAP)))
+        fail("config.h-Namen %s != design.PIN_MAP %s" % (sorted(pins), sorted(design.PIN_MAP)))
     if cpp["analog"] != design.ANALOG_CHANNEL_NAMES:
         fail("analogRead in main.cpp %s != design.ANALOG_CHANNEL_NAMES %s"
              % (sorted(cpp["analog"]), sorted(design.ANALOG_CHANNEL_NAMES)))
@@ -155,8 +155,8 @@ def main():
         readme.get(r) == w for r, w in design.CONNECTORS.items()) else "ABWEICHUNG"))
 
     # ------------------------------------------------------------------ 2. Tabelle
-    print("\n2. pins.h <-> Nano <-> Stecker")
-    print("   %-9s %-5s %-4s %-6s %-15s %-8s %-8s %s" % ("pins.h", "Wert", "Pin", "Nano", "Netz", "README",
+    print("\n2. config.h <-> Nano <-> Stecker")
+    print("   %-9s %-5s %-4s %-6s %-15s %-8s %-8s %s" % ("config.h", "Wert", "Pin", "Nano", "Netz", "README",
                                                          "Platine", ""))
     rows = [(n, pins.get(n, "?")) for n in design.PIN_MAP] + [("(" + n + ")", "-") for n in design.SPI_MAP]
     for name, value in rows:
@@ -165,7 +165,7 @@ def main():
         else:
             apin, pad, target, _ = design.PIN_MAP[name]
             if value == "?" or arduino_pin(name, value) != apin:
-                fail("%s: pins.h %s -> %s, design.PIN_MAP %s" % (name, value, arduino_pin(name, value)
+                fail("%s: config.h %s -> %s, design.PIN_MAP %s" % (name, value, arduino_pin(name, value)
                                                                   if value != "?" else "?", apin))
         ok = design.NANO_PADS[pad] == apin or design.NANO_PADS[pad].startswith(apin + "/")
         if not ok:
@@ -386,7 +386,7 @@ def main():
     if ERR:
         print("FEHLER: %d" % len(ERR))
         return 1
-    print("OK: design.py == pins.h / main.cpp / README / Skizze, Platine == design.py")
+    print("OK: design.py == config.h / main.cpp / README / Skizze, Platine == design.py")
     return 0
 
 

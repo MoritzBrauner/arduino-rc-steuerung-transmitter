@@ -53,7 +53,7 @@ def define(m):
     # +5 V nach links: unten durch die Luecke D2/D3 der linken Leiste, Lagenwechsel, oben an der Kante
     r("+5V", "U1.27", (XR - 3.81, G56), (12.9, G56), "V", (EDGE_L, G56), layer="B")
     r("+5V", (EDGE_L, G56), (EDGE_L, YX + DY), (P2L, YX + DY), "J3.2")
-    r("+5V", (EDGE_L, G56), (EDGE_L, 17.0), (6.54, 17.0), "U3.2")
+    r("+5V", (EDGE_L, G56), (EDGE_L, 14.0), "U3.1")                  # LF33: Pin 1 = Eingang
     r("+5V", (EDGE_L, YY + DY), (P2L, YY + DY), "J4.2")
     r("+5V", (EDGE_L, YS), "J2.1")
     r("+5V", (EDGE_L, 20.5), "C5.1")

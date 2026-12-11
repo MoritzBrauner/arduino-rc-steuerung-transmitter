@@ -4,7 +4,7 @@ Trägerplatine für den umgebauten HPI MTX-47: Arduino Nano und Funkmodul nRF24L
 gesteckt, die vier Potis der Sticks, die beiden Schalter und der Akku werden mit Kabeln angesteckt.
 Grundlage sind die Skizze [`hardware/PCB_Skizze.png`](../PCB_Skizze.png) /
 [`hardware/Skizze_PCB.FCStd`](../Skizze_PCB.FCStd) und die Pinbelegung aus
-[`include/pins.h`](../../include/pins.h). Am Code muss nichts geändert werden.
+[`include/config.h`](../../include/config.h). Am Code muss nichts geändert werden.
 
 ![Bestückungsplan](render/bestueckungsplan.png)
 
@@ -14,9 +14,11 @@ Grundlage sind die Skizze [`hardware/PCB_Skizze.png`](../PCB_Skizze.png) /
 - **U2 Funkmodul** in einer Buchse 2×4, genau an der Stelle aus der Skizze: Mitte der Leiste 22,5 mm
   von links und 35,0 mm von oben. Das Modul steht nach oben, Modulende und SMA ragen über die
   Oberkante (laut Skizze 1,9 mm).
-- **U1 Arduino Nano** senkrecht darunter wie in der Skizze, USB an der Unterkante. Zwei Buchsenleisten 1×15.
-- **U3 MCP1700** (3,3 V) versorgt das Funkmodul aus den +5 V des Nano. Der 3V3-Pin des Nano liefert für
-  das PA+LNA-Modul zu wenig Strom. C5–C8 puffern, C7/C8 sitzen direkt an der Buchse.
+- **U1 Arduino Nano** senkrecht darunter wie in der Skizze, USB an der Unterkante. Je Reihe eine
+  Buchsenleiste 1×10 und eine 1×5 stumpf aneinander (= 1×15).
+- **U3 LF33ABV** (3,3 V, TO-220 stehend, ca. 16 mm hoch, etwa so hoch wie die SMA-Buchse des Moduls)
+  versorgt das Funkmodul aus den +5 V des Nano. Der 3V3-Pin des Nano liefert für das PA+LNA-Modul zu
+  wenig Strom. C5–C8 puffern, C7/C8 sitzen direkt an der Buchse.
 - **J1 AKKU** unten rechts (wie „V in" in der Skizze): Schraubklemme, dahinter **D1** als Verpolschutz
   zum VIN-Pin des Nano. Der Regler auf dem Nano macht daraus +5 V.
 - **Stecker (JST XH)**: links Schalter L, Poti LY, Poti LX; rechts Schalter R, Poti RY, Poti RX.
@@ -94,7 +96,7 @@ Vor dem Bestellen messen und prüfen:
   mittig). Sitzt die Leiste auf dem echten Modul seitlich versetzt, steht das Modul entsprechend weiter
   links oder rechts – im Gehäuse prüfen.
 - **Nano:** Reihenabstand 15,24 mm (Mitte zu Mitte). USB-Buchse zeigt zur Unterkante.
-- **Elkos:** C7 Ø 6,3 mm (Raster 2,5), C5 Ø 5 mm (Raster 2). Gekaufte Elkos auf die Kreise im
+- **Elkos:** C7 Ø 6,3 mm (Raster 2,5), C5 und C6 Ø 5 mm (Raster 2). Gekaufte Elkos auf die Kreise im
   Ausdruck stellen.
 - Die übrigen Teile (Widerstände Raster 7,62 mm, Diode 7,62 mm, Keramik Raster 2,5 mm, Stecker) auflegen.
 
@@ -102,8 +104,21 @@ Vor dem Bestellen messen und prüfen:
 
 `fertigung/senderboard_gerber.zip` hochladen. Einstellungen: **2 Lagen, 1,6 mm, HASL (mit Blei),
 1 oz Kupfer, keine Bestückung** (kein „PCB Assembly"), Farbe nach Wunsch. Die Platine ist kleiner als
-100 × 100 mm (günstigste Preisstufe). Die Bauteile laut `fertigung/stueckliste.csv` (Spalte
-„Bestellhinweis") selbst besorgen.
+100 × 100 mm (günstigste Preisstufe).
+
+## Bauteile (Reichelt)
+
+`fertigung/reichelt_warenkorb.csv` enthält je Reichelt-Artikel eine Zeile mit **Artikelnummer und
+Menge**, dazu Verwendung, Preis und Lieferbarkeit (Stand im Spaltenkopf). Im Reichelt-Warenkorb unter
+„Artikelnummer" die Nummer genau so eintragen (mit Leerzeichen und Komma, z. B. `MKDS 1,5 2 5,08`) und
+die Menge setzen. Vor dem Bestellen prüfen, ob jede Zeile noch „ab Lager" ist.
+
+- Nicht enthalten: Arduino Nano und Funkmodul (vorhanden), Potis, Schalter, Kabel, Akku und die
+  Befestigung H1–H3 (Schrauben und Abstandshalter je nach Gehäuse).
+- Die Crimpkontakte brauchen eine Crimpzange für JST XH. Ohne Zange fertig konfektionierte XH-Kabel nehmen.
+- Die Nummern stehen in `reichelt.py`. Kommt in `design.py` ein Bauteil dazu oder fällt eines weg, bricht
+  `make_fertigung.py` ab, bis `reichelt.py` wieder passt. Ein geänderter Wert muss dort von Hand
+  nachgezogen werden.
 
 ## Löten
 
@@ -111,13 +126,14 @@ Reihenfolge von flach nach hoch, jeweils von der Oberseite stecken, unten löten
 
 1. Widerstände R1, R2.
 2. Diode **D1**: Ring (Kathode) zum eckigen Pad / zum Strich im Druck (rechts).
-3. Keramik-Kondensatoren C1–C4, C8 (100 nF) und C6 (1 µF) – ohne Polung.
-4. Regler **U3 MCP1700**: flache Seite wie im Druck, Pin 1 (GND) ist das eckige Pad.
+3. Keramik-Kondensatoren C1–C4, C8 (100 nF) – ohne Polung.
+4. Regler **U3 LF33ABV**: Metallfahne zur Oberkante der Platine (Seite mit der Doppellinie im Druck),
+   Beschriftung zum Nano. Pin 1 (Eingang) ist das eckige Pad.
 5. Buchsenleisten für den Nano (2 × 1×15) und das Funkmodul (2×4): gerade ausrichten, zuerst nur je
    einen Pin löten, prüfen, dann den Rest. Tipp: Nano bzw. Modul zum Ausrichten einstecken.
 6. XH-Stecker J2–J7 (Pin 1 = eckiges Pad, außen) und die Schraubklemme J1 (Drahteinführung zur
    Unterkante).
-7. Elkos C5, C7: **langes Bein = Plus** = eckiges Pad, Plus-Zeichen im Druck; die bedruckte Hälfte des
+7. Elkos C5, C6, C7: **langes Bein = Plus** = eckiges Pad, Plus-Zeichen im Druck; die bedruckte Hälfte des
    Kreises ist Minus.
 
 ## Erstes Einschalten
@@ -142,14 +158,15 @@ Alles in einem Schritt:
 ```
 
 Einzelschritte: `make_footprints.py` (eigene Footprints), `make_sch.py` + `check_sch.py` (Schaltplan,
-ERC, Netzliste, PDF), `make_pcb.py` (Platine), `check_design.py` (Vergleich mit pins.h, main.cpp, Skizze
-und Steckertabelle, Pinbelegungen), `make_fertigung.py` (DRC-Bericht, Gerber, Stückliste, Druckvorlage,
-Bilder). Gleiche Eingaben ergeben gleiche Dateien.
+ERC, Netzliste, PDF), `make_pcb.py` (Platine), `check_design.py` (Vergleich mit config.h, main.cpp, Skizze
+und Steckertabelle, Pinbelegungen), `make_fertigung.py` (DRC-Bericht, Gerber, Stückliste, Reichelt-Liste,
+Druckvorlage, Bilder). Gleiche Eingaben ergeben gleiche Dateien.
 
 | Datei / Ordner | Inhalt |
 |---|---|
 | `design.py` | Bauteile, Netze, Steckerbelegung (einzige Datenquelle) |
 | `routes.py`, `silk.py` | Leiterbahnen (Wegpunkte, von Hand gelegt) und Bestückungsdruck |
+| `reichelt.py` | Reichelt-Artikelnummern, Preise und Lieferbarkeit (von Hand recherchiert, Stand im Kopf) |
 | `senderboard.pretty/` | eigene Footprints (Nano-Sockel, nRF-Buchse, XH-Stecker mit größeren Pads) |
-| `fertigung/` | Gerber-ZIP, Bohrdaten, Stückliste, Positionen, DRC-Bericht, Druckvorlage 1:1 |
+| `fertigung/` | Gerber-ZIP, Bohrdaten, Stückliste, Reichelt-Warenkorb, Positionen, DRC-Bericht, Druckvorlage 1:1 |
 | `render/` | 3D-Ansichten und Bestückungsplan |

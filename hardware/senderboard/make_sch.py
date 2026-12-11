@@ -800,7 +800,7 @@ class Sheet:
         tb = ["title_block", ["title", q(TITLE)], ["date", q(DATE)], ["rev", q(REV)],
               ["company", q("arduino-rc-steuerung - Sender HPI MTX-47")],
               ["comment", 1, q("Generiert aus design.py mit make_sch.py - Aenderungen nur in design.py")],
-              ["comment", 2, q("Grundlage: README.md, include/pins.h, src/main.cpp, hardware/Skizze_PCB.FCStd")],
+              ["comment", 2, q("Grundlage: README.md, include/config.h, src/main.cpp, hardware/Skizze_PCB.FCStd")],
               ["comment", 3, q("Netzlabel-Schaltplan: gleicher Labelname = gleiches Netz (globale Labels)")]]
         root = ["kicad_sch", ["version", 20260306], ["generator", q("eeschema")],
                 ["generator_version", q("10.0")], ["uuid", q(ROOT_UUID)], ["paper", q(PAPER)], tb, libs]
@@ -847,7 +847,7 @@ def build():
         "- Der Regler auf dem Nano macht aus VIN die +5 V fuer Potis, Schalter und den 3,3-V-Regler. USB und Akku gleichzeitig sind erlaubt (Nano trennt USB-5V ueber eine Diode).",
     ])
     blocks["NANO"] = Block("2  Arduino Nano (gesteckt, USB unten)", VBox([P("U1", fields="top")]), notes=[
-        "- Belegung aus include/pins.h: A0 LX, A1 LY, A2 Schalter L, A3 RX, A4 RY, A5 Schalter R, D7 CE, D8 CSN.",
+        "- Belegung aus include/config.h: A0 LX, A1 LY, A2 Schalter L, A3 RX, A4 RY, A5 Schalter R, D7 CE, D8 CSN.",
         "- SPI fest im ATmega328P: D11 MOSI, D12 MISO, D13 SCK.",
         "- Offen (No-Connect): D0/D1 (USB-Seriell), RESET, D2-D6, D9, D10, 3V3, AREF, A6, A7.",
     ])
@@ -855,8 +855,8 @@ def build():
         HBox([VBox([P("C5")]), P("U3", fields="top"), VBox([P("C6"), P("C7"), P("C8")])], gap=5.08),
         HBox([P("U2", fields="right")], gap=7.62),
     ], gap=2.54), notes=[
-        "- U3 MCP1700-3302E (TO-92: 1 GND, 2 IN, 3 OUT) aus +5 V. Der 3V3-Pin des Nano liefert zu wenig Strom fuer PA+LNA.",
-        "- C6 1 uF Keramik am Ausgang (Datenblatt), C7 100 uF und C8 100 nF direkt an der Buchse. Nur 3,3 V an VCC!",
+        "- U3 LF33ABV (TO-220: 1 IN, 2 GND, 3 OUT) aus +5 V. Der 3V3-Pin des Nano liefert zu wenig Strom fuer PA+LNA.",
+        "- C6 10 uF Elko am Ausgang (Datenblatt: 2..10 uF, ESR 0,1..10 Ohm), C7 100 uF und C8 100 nF direkt an der Buchse. Nur 3,3 V an VCC!",
         "- Buchse 2x4 mit Pad-Lage wie das Modul (KiCad PinSocket_2x04 waere gespiegelt). IRQ bleibt offen.",
     ])
     blocks["POTI"] = Block("4  Potis (JST XH 3-pol.: GND, +5 V, Schleifer)", VBox([
@@ -885,12 +885,12 @@ def general_block():
         "- Polaritaet: Elko Pad 1 = Plus (eckiges Pad), D1 Pad 1 = Kathode (Ring). XH-Stecker Pin 1 = eckiges Pad.",
         "- Bahnbreiten (mm): %s." % ncl,
     ], width=95)
-    rows = [("pins.h", "Pin", "Nano", "Netz", "Ziel")]
+    rows = [("config.h", "Pin", "Nano", "Netz", "Ziel")]
     for name, (apin, pad, (tref, tpad), desc) in design.PIN_MAP.items():
         rows.append((name, apin, "U1.%d" % pad, PADNET[("U1", str(pad))], "%s.%s  %s" % (tref, tpad, desc)))
     for name, (apin, pad, (tref, tpad)) in design.SPI_MAP.items():
         rows.append(("(SPI %s)" % name, apin, "U1.%d" % pad, PADNET[("U1", str(pad))], "%s.%s" % (tref, tpad)))
-    return Block("7  Hinweise und Pinbelegung (aus include/pins.h)", VBox([notes, Table(rows)], gap=2.54))
+    return Block("7  Hinweise und Pinbelegung (aus include/config.h)", VBox([notes, Table(rows)], gap=2.54))
 
 
 class Table(Item):

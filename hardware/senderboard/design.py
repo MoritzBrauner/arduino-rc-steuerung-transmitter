@@ -6,7 +6,7 @@ Einzige Datenquelle des Projekts. Reines Python ohne KiCad-Importe; alle anderen
 dieses Modul.
 
 Quellen:
-  include/pins.h            -> Arduino-Pins (check_design.py liest die Datei und vergleicht)
+  include/config.h            -> Arduino-Pins (check_design.py liest die Datei und vergleicht)
   src/main.cpp              -> Schalter werden mit digitalRead() ohne pinMode gelesen (Eingang ohne
                                Pull-up) -> Pull-down auf der Platine, Schalter schaltet +5 V
   hardware/PCB_Skizze.png,
@@ -17,7 +17,7 @@ Inhalt:
   NETS           dict Netzname -> Liste (ref, pad)
   NC             bewusst unbeschaltete Pads
   NETCLASSES     Bahnbreiten je Netzklasse
-  PIN_MAP        pins.h-Name -> (Arduino-Pin, Nano-Pad, Ziel (ref, pad), Funktion)
+  PIN_MAP        config.h-Name -> (Arduino-Pin, Nano-Pad, Ziel (ref, pad), Funktion)
   CONNECTORS     Steckerbelegung, unabhaengig von NETS getippt (Gegenprobe)
   PIN_FUNCTIONS  Datenblatt-Pinbelegung gepolter Bauteile (Gegenprobe)
   EXPECTED_PULLS Pull-downs (Gegenprobe)
@@ -51,11 +51,11 @@ NANO_PADS = {
 FP_NANO = "senderboard:Arduino_Nano_Sockel"
 FP_NRF = "senderboard:nRF24L01_PA_LNA_Buchse_2x04"
 FP_R7 = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-FP_C_KER = "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"   # Keramik 100 nF / 1 uF, RM 2,5
+FP_C_KER = "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"    # Vielschicht-Keramik 100 nF, RM 2,5 (ca. 4 x 2,5 mm)
 FP_CP5 = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"         # 10 uF / 16 V (5 x 11)
-FP_CP6 = "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"         # 100 uF / 16 V (6,3 x 11)
+FP_CP6 = "Capacitor_THT:CP_Radial_D6.3mm_P2.50mm"         # 100 uF / 16 V (6,3 x 7..11)
 FP_DO41 = "Diode_THT:D_DO-41_SOD81_P7.62mm_Horizontal"
-FP_TO92 = "Package_TO_SOT_THT:TO-92_Inline_Wide"
+FP_TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
 FP_TB2 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 FP_HOLE = "MountingHole:MountingHole_3.2mm_M3"
 
@@ -86,9 +86,9 @@ _p("U1", "Arduino Nano", FP_NANO, "MCU_Module:Arduino_Nano_v3.x",
 _p("U2", "nRF24L01+PA+LNA", FP_NRF, "RF:NRF24L01_Breakout",
    "Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4, Modul zeigt nach oben",
    "1x Buchsenleiste 2x4, RM 2,54, gerade; Modul vorhanden")
-_p("U3", "MCP1700-3302E/TO", FP_TO92, "Regulator_Linear:MCP1700x-330xxTO",
-   "Spannungsregler 3,3 V / 250 mA fuer das Funkmodul, aus +5 V des Nano (TO-92: 1 GND, 2 IN, 3 OUT)",
-   "Microchip MCP1700-3302E/TO (TO-92)")
+_p("U3", "LF33ABV", FP_TO220, "Regulator_Linear:LF33_TO220",
+   "LDO-Spannungsregler 3,3 V / 500 mA fuer das Funkmodul, aus +5 V des Nano (TO-220 stehend: 1 IN, 2 GND, 3 OUT)",
+   "ST LF33ABV (TO-220), kein Kuehlkoerper noetig")
 _p("D1", "1N5817", FP_DO41, "Diode:1N5817",
    "Schottky-Diode 1 A / 20 V: Akku -> VIN des Nano, Verpolschutz (Ring = Kathode)",
    "1N5817 (DO-41)")
@@ -126,10 +126,10 @@ _C = [
     ("C2", "100nF", FP_C_KER, "Device:C", "Keramik am Schleifer Poti LY (A1 -> GND)", "Keramik 100 nF / 50 V, RM 2,5"),
     ("C3", "100nF", FP_C_KER, "Device:C", "Keramik am Schleifer Poti RX (A3 -> GND)", "Keramik 100 nF / 50 V, RM 2,5"),
     ("C4", "100nF", FP_C_KER, "Device:C", "Keramik am Schleifer Poti RY (A4 -> GND)", "Keramik 100 nF / 50 V, RM 2,5"),
-    ("C5", "10uF/16V", FP_CP5, "Device:C_Polarized", "Elko Eingang MCP1700 (+5 V)",
+    ("C5", "10uF/16V", FP_CP5, "Device:C_Polarized", "Elko Eingang LF33 (+5 V)",
      "Elko 10 uF / 16 V radial, D 5 mm, RM 2"),
-    ("C6", "1uF", FP_C_KER, "Device:C", "Keramik Ausgang MCP1700 (laut Datenblatt mind. 1 uF)",
-     "Keramik 1 uF / 25..50 V (X7R), RM 2,5"),
+    ("C6", "10uF/16V", FP_CP5, "Device:C_Polarized",
+     "Elko Ausgang LF33 (Datenblatt: 2..10 uF, ESR 0,1..10 Ohm)", "Elko 10 uF / 16 V radial, D 5 mm, RM 2"),
     ("C7", "100uF/16V", FP_CP6, "Device:C_Polarized", "Elko am Funkmodul (3,3 V RF, faengt Sendespitzen ab)",
      "Elko 100 uF / 16 V radial, D 6,3 mm, RM 2,5"),
     ("C8", "100nF", FP_C_KER, "Device:C", "Keramik direkt an der nRF-Buchse (VCC -> GND)",
@@ -160,11 +160,11 @@ def _c(net, *pins):
 # Versorgung
 _c("GND",
    "J1.2", "J3.1", "J4.1", "J6.1", "J7.1",
-   "U1.4", "U1.29", "U2.1", "U3.1",
+   "U1.4", "U1.29", "U2.1", "U3.2",
    "R1.2", "R2.2", "C1.2", "C2.2", "C3.2", "C4.2", "C5.2", "C6.2", "C7.2", "C8.2")
 _c("VBAT", "J1.1", "D1.2")
 _c("VIN", "D1.1", "U1.30")
-_c("+5V", "U1.27", "J2.1", "J3.2", "J4.2", "J5.1", "J6.2", "J7.2", "U3.2", "C5.1")
+_c("+5V", "U1.27", "J2.1", "J3.2", "J4.2", "J5.1", "J6.2", "J7.2", "U3.1", "C5.1")
 _c("+3V3_RF", "U3.3", "C6.1", "C7.1", "C8.1", "U2.2")
 
 # Potis und Schalter
@@ -205,7 +205,7 @@ BOARD_RULES = {"layers": 2, "thickness_mm": 1.6, "copper_oz": 1, "min_annular_ri
                "copper_to_edge_mm": 0.5, "silk_text_min_mm": 1.0, "width_mm": 45.0, "height_mm": 90.0}
 
 # ---------------------------------------------------------------------------
-# PIN_MAP: pins.h-Name -> (Arduino-Pin, Nano-Pad, Ziel (ref, pad), Funktion)
+# PIN_MAP: config.h-Name -> (Arduino-Pin, Nano-Pad, Ziel (ref, pad), Funktion)
 # POTI_* werden in main.cpp mit analogRead(n) gelesen: n = Analogkanal -> A<n>.
 # ---------------------------------------------------------------------------
 ANALOG_CHANNEL_NAMES = {"POTI_LX", "POTI_LY", "POTI_RX", "POTI_RY"}
@@ -219,7 +219,7 @@ PIN_MAP = {
     "CE": ("D7", 10, ("U2", "3"), "nRF CE"),
     "CSN": ("D8", 11, ("U2", "4"), "nRF CSN"),
 }
-# Feste SPI-Pins des ATmega328P (stehen nicht in pins.h)
+# Feste SPI-Pins des ATmega328P (stehen nicht in config.h)
 SPI_MAP = {"MOSI": ("D11", 14, ("U2", "6")), "MISO": ("D12", 15, ("U2", "7")), "SCK": ("D13", 16, ("U2", "5"))}
 
 # ---------------------------------------------------------------------------
@@ -239,12 +239,13 @@ CONNECTORS = {
 
 # PIN_FUNCTIONS: (ref, pad, Funktion, erwartetes Netz, Quelle)
 PIN_FUNCTIONS = [
-    ("U3", "1", "GND", "GND", "Microchip MCP1700 Datenblatt, TO-92: Pin 1 = GND"),
-    ("U3", "2", "VIN", "+5V", "MCP1700 TO-92: Pin 2 = VIN"),
-    ("U3", "3", "VOUT", "+3V3_RF", "MCP1700 TO-92: Pin 3 = VOUT"),
+    ("U3", "1", "IN", "+5V", "ST LFxx Datenblatt / KiCad LF33_TO220: TO-220 Pin 1 = Eingang"),
+    ("U3", "2", "GND", "GND", "LF33 TO-220: Pin 2 = GND (auch die Metallfahne)"),
+    ("U3", "3", "OUT", "+3V3_RF", "LF33 TO-220: Pin 3 = Ausgang"),
     ("D1", "1", "Kathode", "VIN", "KiCad D_DO-41: Pad 1 = Kathode (Ring)"),
     ("D1", "2", "Anode", "VBAT", "KiCad D_DO-41: Pad 2 = Anode"),
     ("C5", "1", "+", "+5V", "KiCad CP_Radial: Pad 1 = Plus"),
+    ("C6", "1", "+", "+3V3_RF", "KiCad CP_Radial: Pad 1 = Plus"),
     ("C7", "1", "+", "+3V3_RF", "KiCad CP_Radial: Pad 1 = Plus"),
     ("U1", "30", "VIN", "VIN", "Arduino Nano: VIN (6..20 V, Regler auf dem Nano)"),
     ("U1", "27", "+5V", "+5V", "Arduino Nano: 5V-Pin (Ausgang des Reglers bzw. USB)"),

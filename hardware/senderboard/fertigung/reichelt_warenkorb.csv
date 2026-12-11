@@ -1,0 +1,16 @@
+﻿Artikelnummer;Menge;Bedarf;Verwendung;Beschreibung;Einzelpreis EUR (Stand 11.12.2026);Summe EUR;Lieferbarkeit (Stand 11.12.2026)
+MPE 094-1-010;2;2;U1 (2x);Buchsenleiste 2,54 mm, 1x10, gerade, 8,5 mm hoch;0,44;0,88;ab Lager
+MPE 094-1-005;2;2;U1 (2x);Buchsenleiste 2,54 mm, 1x05, gerade, 8,5 mm hoch;0,29;0,58;ab Lager
+MPE 094-2-008;1;1;U2;Buchsenleiste 2,54 mm, 2x04, gerade, 8,5 mm hoch;0,34;0,34;ab Lager
+LF33ABV;1;1;U3;LDO-Spannungsregler 3,3 V, 0,5 A, 1 %, TO-220 (ST);0,57;0,57;ab Lager
+1N 5817;1;1;D1;Schottkydiode 20 V, 1 A, DO-41;0,05;0,05;ab Lager
+MKDS 1,5 2 5,08;1;1;J1;Phoenix Leiterplattenklemme MKDS 1,5/2-5,08, 2-polig;0,98;0,98;ab Lager
+JST XH2P ST;2;2;J2 J5;JST XH Stiftleiste gerade, 1x2 (B2B-XH-A);0,17;0,34;ab Lager
+JST XH3P ST;4;4;J3 J4 J6 J7;JST XH Stiftleiste gerade, 1x3 (B3B-XH-A);0,21;0,84;ab Lager
+METALL 10,0K;2;2;R1 R2;Metallschichtwiderstand 10,0 kOhm, 0207, 1 %;0,07;0,14;ab Lager
+X7R-2,5 100N KOM;5;5;C1 C2 C3 C4 C8;Vielschicht-Kerko 100 nF, 100 V, X7R, RM 2,5;0,05;0,25;ab Lager
+RD1C106M05011180;2;2;C5 C6;Elko radial 10 µF, 16 V, 105 °C, 5 x 11 mm, RM 2;0,05;0,10;ab Lager
+KA-A 100U 16;1;1;C7;Elko radial 100 µF, 16 V, 85 °C, 6,3 x 7 mm, RM 2,5;0,21;0,21;ab Lager
+JST XH2P BU;2;2;Kabel Schalter J2, J5;JST XH Buchsengehaeuse 1x2 (XHP-2), Kabelseite;0,05;0,10;ab Lager
+JST XH3P BU;4;4;Kabel Potis J3, J4, J6, J7;JST XH Buchsengehaeuse 1x3 (XHP-3), Kabelseite;0,09;0,36;ab Lager
+JST XH1 CKS;20;16;Kabel: 2 x 2 + 4 x 3 = 16 Kontakte, 4 Reserve fuer Fehlversuche;JST XH Crimpkontakt (SXH-001T-P0.6), 28-22 AWG;0,04;0,80;ab Lager

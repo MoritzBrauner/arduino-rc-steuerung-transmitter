@@ -10,7 +10,7 @@
 		(rev "A")
 		(company "arduino-rc-steuerung - Sender HPI MTX-47")
 		(comment 1 "Generiert aus design.py mit make_sch.py - Aenderungen nur in design.py")
-		(comment 2 "Grundlage: README.md, include/pins.h, src/main.cpp, hardware/Skizze_PCB.FCStd")
+		(comment 2 "Grundlage: README.md, include/config.h, src/main.cpp, hardware/Skizze_PCB.FCStd")
 		(comment 3 "Netzlabel-Schaltplan: gleicher Labelname = gleiches Netz (globale Labels)")
 	)
 	(lib_symbols
@@ -1110,7 +1110,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Regulator_Linear:MCP1700x-330xxTO"
+		(symbol "Regulator_Linear:LF33_TO220"
 			(pin_names (offset 0.254))
 			(exclude_from_sim no)
 			(in_bom yes)
@@ -1118,71 +1118,71 @@
 			(in_pos_files yes)
 			(duplicate_pin_numbers_are_jumpers no)
 			(property "Reference" "U"
-				(at -3.81 -3.175 0)
+				(at -3.81 3.175 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects (font (size 1.27 1.27)))
 			)
-			(property "Value" "MCP1700x-330xxTO"
-				(at 0 -3.175 0)
+			(property "Value" "LF33_TO220"
+				(at 0 3.175 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(effects (font (size 1.27 1.27)) (justify left))
 			)
-			(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline"
-				(at 0 -5.08 0)
+			(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+				(at 0 5.715 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
 				(effects (font (size 1.27 1.27) (italic yes)))
 			)
-			(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
+			(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+				(at 0 -1.27 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects (font (size 1.27 1.27)))
+			)
+			(property "Description" "Low-drop Voltage Regulator, Io up to 500mA, Fixed Vo 3.3V, TO-220"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
 				(effects (font (size 1.27 1.27)))
 			)
-			(property "Description" "250mA Low Quiscent Current LDO, 3.3V output, TO-92"
+			(property "ki_keywords" "LDO regulator voltage"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
 				(effects (font (size 1.27 1.27)))
 			)
-			(property "ki_keywords" "regulator linear ldo"
+			(property "ki_fp_filters" "TO?220*"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
 				(hide yes)
 				(effects (font (size 1.27 1.27)))
 			)
-			(property "ki_fp_filters" "TO?92*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects (font (size 1.27 1.27)))
-			)
-			(symbol "MCP1700x-330xxTO_0_1"
+			(symbol "LF33_TO220_0_1"
 				(rectangle
-					(start -5.08 5.08)
-					(end 5.08 -1.905)
+					(start -5.08 1.905)
+					(end 5.08 -5.08)
 					(stroke (width 0.254) (type default))
 					(fill (type background))
 				)
 			)
-			(symbol "MCP1700x-330xxTO_1_1"
-				(pin power_in line
-					(at 0 7.62 270)
-					(length 2.54)
-					(name "GND" (effects (font (size 1.27 1.27))))
-					(number "1" (effects (font (size 1.27 1.27))))
-				)
+			(symbol "LF33_TO220_1_1"
 				(pin power_in line
 					(at -7.62 0 0)
 					(length 2.54)
 					(name "VI" (effects (font (size 1.27 1.27))))
+					(number "1" (effects (font (size 1.27 1.27))))
+				)
+				(pin power_in line
+					(at 0 -7.62 90)
+					(length 2.54)
+					(name "GND" (effects (font (size 1.27 1.27))))
 					(number "2" (effects (font (size 1.27 1.27))))
 				)
 				(pin power_out line
@@ -1434,19 +1434,19 @@
 		(uuid "d7520122-a0e5-5031-9aee-832dce044cf2")
 	)
 	(wire
-		(pts (xy 48.26 97.79) (xy 45.72 97.79))
+		(pts (xy 55.88 97.79) (xy 55.88 100.33))
+		(stroke (width 0) (type default))
+		(uuid "c74b729e-5c67-5044-a672-391ed508ca41")
+	)
+	(wire
+		(pts (xy 48.26 90.17) (xy 45.72 90.17))
 		(stroke (width 0) (type default))
 		(uuid "e460af59-6eae-5a98-bb13-379da12d52e4")
 	)
 	(wire
-		(pts (xy 63.5 97.79) (xy 66.04 97.79))
+		(pts (xy 63.5 90.17) (xy 66.04 90.17))
 		(stroke (width 0) (type default))
 		(uuid "8fcec183-36a6-5332-a6b8-0b9c890f2a7d")
-	)
-	(wire
-		(pts (xy 55.88 90.17) (xy 55.88 87.63))
-		(stroke (width 0) (type default))
-		(uuid "4d62b44c-b485-57cd-b12b-bde11108d1a8")
 	)
 	(wire
 		(pts (xy 95.25 87.63) (xy 92.71 87.63))
@@ -1454,9 +1454,9 @@
 		(uuid "1b03f89f-b36a-5e78-ab6c-09d2c5a7519f")
 	)
 	(wire
-		(pts (xy 102.87 87.63) (xy 105.41 87.63))
+		(pts (xy 102.87 87.63) (xy 106.68 87.63))
 		(stroke (width 0) (type default))
-		(uuid "87519804-cf6b-52c8-a968-59ceb95563a8")
+		(uuid "b76c0584-991b-51e7-92ff-3ef44737e13c")
 	)
 	(wire
 		(pts (xy 95.25 99.06) (xy 92.71 99.06))
@@ -1469,12 +1469,12 @@
 		(uuid "46fa3e69-7393-5597-9a35-deefe1fa94ba")
 	)
 	(wire
-		(pts (xy 95.25 109.22) (xy 92.71 109.22))
+		(pts (xy 95.25 110.49) (xy 92.71 110.49))
 		(stroke (width 0) (type default))
 		(uuid "84369502-8781-503a-8a9c-4dc512626400")
 	)
 	(wire
-		(pts (xy 102.87 109.22) (xy 105.41 109.22))
+		(pts (xy 102.87 110.49) (xy 105.41 110.49))
 		(stroke (width 0) (type default))
 		(uuid "4e3f4f06-3c8a-599a-801f-32ec69a6d1b3")
 	)
@@ -1737,14 +1737,14 @@
 	)
 	(rectangle
 		(start 10.16 74.4912)
-		(end 112.438 178.9736)
+		(end 112.438 179.2276)
 		(stroke (width 0.254) (type dash))
 		(fill (type none))
 		(uuid "45c4dc3f-a432-503b-973d-df6ddaf1e8f9")
 	)
 	(rectangle
 		(start 120.058 10.16)
-		(end 188.5105 96.673)
+		(end 188.5105 98.7304)
 		(stroke (width 0.254) (type dash))
 		(fill (type none))
 		(uuid "e0c46c5e-ca64-573e-92fa-78ff5132d5ca")
@@ -1771,11 +1771,11 @@
 		(uuid "c71f5f95-3cc8-5735-9a24-0df677172cf8")
 	)
 	(rectangle
-		(start 120.058 104.293)
-		(end 217.9496 153.3448)
+		(start 120.058 106.3504)
+		(end 217.9496 155.4022)
 		(stroke (width 0.254) (type dash))
 		(fill (type none))
-		(uuid "f1e18eb4-3600-51e9-b081-4e1ccb0fdba0")
+		(uuid "39471b95-4dc8-5b35-8fcc-3d147b57e304")
 	)
 	(text "1  Einspeisung: Akku -> VIN des Nano"
 		(exclude_from_sim no)
@@ -1795,11 +1795,11 @@
 		(effects (font (size 1.8 1.8) (bold yes)) (justify left top))
 		(uuid "2d5225fd-0759-52f5-9ea4-ea4284d6e0f3")
 	)
-	(text "- U3 MCP1700-3302E (TO-92: 1 GND, 2 IN, 3 OUT) aus +5 V. Der 3V3-Pin des Nano liefert\n   zu wenig Strom fuer PA+LNA.\n- C6 1 uF Keramik am Ausgang (Datenblatt), C7 100 uF und C8 100 nF direkt an der\n   Buchse. Nur 3,3 V an VCC!\n- Buchse 2x4 mit Pad-Lage wie das Modul (KiCad PinSocket_2x04 waere gespiegelt). IRQ\n   bleibt offen."
+	(text "- U3 LF33ABV (TO-220: 1 IN, 2 GND, 3 OUT) aus +5 V. Der 3V3-Pin des Nano liefert zu\n   wenig Strom fuer PA+LNA.\n- C6 10 uF Elko am Ausgang (Datenblatt: 2..10 uF, ESR 0,1..10 Ohm), C7 100 uF und C8\n   100 nF direkt an der Buchse. Nur 3,3 V an VCC!\n- Buchse 2x4 mit Pad-Lage wie das Modul (KiCad PinSocket_2x04 waere gespiegelt). IRQ\n   bleibt offen."
 		(exclude_from_sim no)
-		(at 12.7 164.0892 0)
+		(at 12.7 164.3432 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
-		(uuid "d9d63832-ee3a-5e30-8333-feebe4a3f0e5")
+		(uuid "a28b9a3a-0f3f-5d4f-ac9d-6b26e34ce854")
 	)
 	(text "2  Arduino Nano (gesteckt, USB unten)"
 		(exclude_from_sim no)
@@ -1807,11 +1807,11 @@
 		(effects (font (size 1.8 1.8) (bold yes)) (justify left top))
 		(uuid "77a4af88-ae16-5a3b-a5cb-e12cef53c18a")
 	)
-	(text "- Belegung aus include/pins.h: A0 LX, A1 LY, A2 Schalter\n   L, A3 RX, A4 RY, A5 Schalter R, D7 CE, D8 CSN.\n- SPI fest im ATmega328P: D11 MOSI, D12 MISO, D13 SCK.\n- Offen (No-Connect): D0/D1 (USB-Seriell), RESET, D2-D6,\n   D9, D10, 3V3, AREF, A6, A7."
+	(text "- Belegung aus include/config.h: A0 LX, A1 LY, A2\n   Schalter L, A3 RX, A4 RY, A5 Schalter R, D7 CE, D8\n   CSN.\n- SPI fest im ATmega328P: D11 MOSI, D12 MISO, D13 SCK.\n- Offen (No-Connect): D0/D1 (USB-Seriell), RESET, D2-D6,\n   D9, D10, 3V3, AREF, A6, A7."
 		(exclude_from_sim no)
 		(at 122.598 83.846 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
-		(uuid "3802623b-8677-5bab-81b3-4b39b0f59d6c")
+		(uuid "ff344525-062d-5e1f-83ef-b0723e4633d9")
 	)
 	(text "4  Potis (JST XH 3-pol.: GND, +5 V, Schleifer)"
 		(exclude_from_sim no)
@@ -1843,75 +1843,75 @@
 		(effects (font (size 1.8 1.8) (bold yes)) (justify left top))
 		(uuid "baf3a4e5-3783-56ab-9fd1-3db35f79e71a")
 	)
-	(text "7  Hinweise und Pinbelegung (aus include/pins.h)"
+	(text "7  Hinweise und Pinbelegung (aus include/config.h)"
 		(exclude_from_sim no)
-		(at 122.598 106.833 0)
+		(at 122.598 108.8904 0)
 		(effects (font (size 1.8 1.8) (bold yes)) (justify left top))
 		(uuid "1e64cb74-58dd-5fa3-81e9-29aead4380a7")
 	)
 	(text "- Netzlabel-Schaltplan: Pins mit gleichnamigen Labels sind verbunden. Netznamen =\n   Netze der Platine.\n- Polaritaet: Elko Pad 1 = Plus (eckiges Pad), D1 Pad 1 = Kathode (Ring). XH-Stecker\n   Pin 1 = eckiges Pad.\n- Bahnbreiten (mm): Versorgung 0,5, GND 0,5, Signal 0,3."
 		(exclude_from_sim no)
-		(at 122.598 112.289 0)
+		(at 122.598 114.3464 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "c6df9b4c-2d42-5571-acd8-651dd9f94308")
 	)
-	(text "pins.h"
+	(text "config.h"
 		(exclude_from_sim no)
-		(at 122.598 125.116 0)
+		(at 122.598 127.1734 0)
 		(effects (font (size 1.27 1.27) (bold yes)) (justify left top))
-		(uuid "81a3c50a-9af4-5971-94bf-fcd6242e0231")
+		(uuid "fc6a28ae-0669-587a-afee-fa851084f52d")
 	)
 	(text "POTI_LX\nPOTI_LY\nSWITCH_L\nPOTI_RX\nPOTI_RY\nSWITCH_R\nCE\nCSN\n(SPI MOSI)\n(SPI MISO)\n(SPI SCK)"
 		(exclude_from_sim no)
-		(at 122.598 128.1734 0)
+		(at 122.598 130.2308 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "ca8bd66a-1d00-58be-bd80-314bcc5180f5")
 	)
 	(text "Pin"
 		(exclude_from_sim no)
-		(at 136.187 125.116 0)
+		(at 136.187 127.1734 0)
 		(effects (font (size 1.27 1.27) (bold yes)) (justify left top))
 		(uuid "1d8c3db9-457d-586e-a2d4-d8e2b8c124e5")
 	)
 	(text "A0\nA1\nA2\nA3\nA4\nA5\nD7\nD8\nD11\nD12\nD13"
 		(exclude_from_sim no)
-		(at 136.187 128.1734 0)
+		(at 136.187 130.2308 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "0353c650-71c5-5539-9c7c-98941599a764")
 	)
 	(text "Nano"
 		(exclude_from_sim no)
-		(at 142.0417 125.116 0)
+		(at 142.0417 127.1734 0)
 		(effects (font (size 1.27 1.27) (bold yes)) (justify left top))
 		(uuid "41410a35-da55-5437-bf42-d6771b2f354e")
 	)
 	(text "U1.19\nU1.20\nU1.21\nU1.22\nU1.23\nU1.24\nU1.10\nU1.11\nU1.14\nU1.15\nU1.16"
 		(exclude_from_sim no)
-		(at 142.0417 128.1734 0)
+		(at 142.0417 130.2308 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "21c55ddd-59d1-58d5-b30b-fe1548a0dded")
 	)
 	(text "Netz"
 		(exclude_from_sim no)
-		(at 150.1062 125.116 0)
+		(at 150.1062 127.1734 0)
 		(effects (font (size 1.27 1.27) (bold yes)) (justify left top))
 		(uuid "e332b7eb-708f-5bda-87fa-ed3efcd540b2")
 	)
 	(text "A0_POTI_LX\nA1_POTI_LY\nA2_SCHALTER_L\nA3_POTI_RX\nA4_POTI_RY\nA5_SCHALTER_R\nD7_NRF_CE\nD8_NRF_CSN\nD11_NRF_MOSI\nD12_NRF_MISO\nD13_NRF_SCK"
 		(exclude_from_sim no)
-		(at 150.1062 128.1734 0)
+		(at 150.1062 130.2308 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "623185d7-eef5-5877-9d7a-f63aec6d8d6b")
 	)
 	(text "Ziel"
 		(exclude_from_sim no)
-		(at 167.0099 125.116 0)
+		(at 167.0099 127.1734 0)
 		(effects (font (size 1.27 1.27) (bold yes)) (justify left top))
 		(uuid "7ddd8402-7aff-515b-a225-e5b5effb8f8f")
 	)
 	(text "J3.3  Poti links X, Schleifer\nJ4.3  Poti links Y, Schleifer\nJ2.2  Schalter links (Z), Pull-down R1\nJ6.3  Poti rechts X, Schleifer\nJ7.3  Poti rechts Y, Schleifer\nJ5.2  Schalter rechts (Z), Pull-down R2\nU2.3  nRF CE\nU2.4  nRF CSN\nU2.6\nU2.7\nU2.5"
 		(exclude_from_sim no)
-		(at 167.0099 128.1734 0)
+		(at 167.0099 130.2308 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
 		(uuid "832412f5-75e1-5f3b-8a5a-3bacbd4064c1")
 	)
@@ -1952,14 +1952,14 @@
 	)
 	(global_label "+5V"
 		(shape passive)
-		(at 45.72 97.79 180)
+		(at 45.72 90.17 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
 		(uuid "3b337bf2-c6f0-526b-bd26-08cebf4ea5bc")
 	)
 	(global_label "+3V3_RF"
 		(shape passive)
-		(at 66.04 97.79 0)
+		(at 66.04 90.17 0)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify left))
 		(uuid "e6ae6a0e-7f7f-53cb-895b-dcee43f73712")
@@ -1980,7 +1980,7 @@
 	)
 	(global_label "+3V3_RF"
 		(shape passive)
-		(at 92.71 109.22 180)
+		(at 92.71 110.49 180)
 		(fields_autoplaced yes)
 		(effects (font (size 1.27 1.27)) (justify right))
 		(uuid "3dd726ca-4475-5576-9453-d9bd47cb6224")
@@ -2537,7 +2537,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Elko Eingang MCP1700 (+5 V)"
+		(property "Description" "Elko Eingang LF33 (+5 V)"
 			(at 25.4 87.63 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -2596,8 +2596,8 @@
 		)
 	)
 	(symbol
-		(lib_id "Regulator_Linear:MCP1700x-330xxTO")
-		(at 55.88 97.79 0)
+		(lib_id "Regulator_Linear:LF33_TO220")
+		(at 55.88 90.17 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2607,25 +2607,25 @@
 		(dnp no)
 		(uuid "8810a97f-36ed-5e13-8ac0-4e01f493a5a4")
 		(property "Reference" "U3"
-			(at 55.88 88.693 0)
+			(at 55.88 84.248 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "MCP1700-3302E/TO"
-			(at 55.88 90.598 0)
+		(property "Value" "LF33ABV"
+			(at 55.88 86.153 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Package_TO_SOT_THT:TO-92_Inline_Wide"
-			(at 55.88 97.79 0)
+		(property "Footprint" "Package_TO_SOT_THT:TO-220-3_Vertical"
+			(at 55.88 90.17 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Datasheet" "http://ww1.microchip.com/downloads/en/DeviceDoc/20001826D.pdf"
-			(at 55.88 97.79 0)
+		(property "Datasheet" "http://www.st.com/content/ccc/resource/technical/document/datasheet/c4/0e/7e/2a/be/bc/4c/bd/CD00000546.pdf/files/CD00000546.pdf/jcr:content/translations/en.CD00000546.pdf"
+			(at 55.88 90.17 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Spannungsregler 3,3 V / 250 mA fuer das Funkmodul, aus +5 V des Nano (TO-92: 1 GND, 2 IN, 3 OUT)"
-			(at 55.88 97.79 0)
+		(property "Description" "LDO-Spannungsregler 3,3 V / 500 mA fuer das Funkmodul, aus +5 V des Nano (TO-220 stehend: 1 IN, 2 GND, 3 OUT)"
+			(at 55.88 90.17 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2640,7 +2640,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 55.88 87.63 180)
+		(at 55.88 100.33 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2648,32 +2648,32 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "f74c899e-d044-5043-b474-7c4e994f5283")
+		(uuid "0533f7fd-b499-5575-9019-8ea45800ef8e")
 		(property "Reference" "#PWR004"
-			(at 55.88 87.63 0)
+			(at 55.88 100.33 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "GND"
-			(at 55.88 83.82 0)
+			(at 55.88 104.14 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
-			(at 55.88 87.63 0)
+			(at 55.88 100.33 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Datasheet" ""
-			(at 55.88 87.63 0)
+			(at 55.88 100.33 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 55.88 87.63 0)
+			(at 55.88 100.33 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(pin "1" (uuid "a85b2ef3-bec0-5b5a-91ba-3a912f86ce72"))
+		(pin "1" (uuid "31619d15-14bd-51e0-8296-2cde8d872f68"))
 		(instances
 			(project "senderboard"
 				(path "/7f4c48dc-89d4-5ed9-956b-efcd4acfb801"
@@ -2684,7 +2684,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
+		(lib_id "Device:C_Polarized")
 		(at 99.06 87.63 90)
 		(unit 1)
 		(body_style 1)
@@ -2695,14 +2695,14 @@
 		(dnp no)
 		(uuid "7746ec0c-6fcc-5b98-8e16-813e0062cd57")
 		(property "Reference" "C6"
-			(at 99.06 84.386 90)
+			(at 98.171 84.132 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "1uF"
-			(at 99.06 90.874 90)
+		(property "Value" "10uF/16V"
+			(at 98.171 91.128 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 			(at 99.06 87.63 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -2712,7 +2712,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Keramik Ausgang MCP1700 (laut Datenblatt mind. 1 uF)"
+		(property "Description" "Elko Ausgang LF33 (Datenblatt: 2..10 uF, ESR 0,1..10 Ohm)"
 			(at 99.06 87.63 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -2727,7 +2727,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 105.41 87.63 0)
+		(at 106.68 87.63 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2735,32 +2735,32 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "859ca78e-2d10-533d-a548-dbb00d2958ce")
+		(uuid "b9e89fc3-9663-54b4-b622-711f2bcc85dd")
 		(property "Reference" "#PWR005"
-			(at 105.41 87.63 0)
+			(at 106.68 87.63 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "GND"
-			(at 105.41 91.44 0)
+			(at 106.68 91.44 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
-			(at 105.41 87.63 0)
+			(at 106.68 87.63 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Datasheet" ""
-			(at 105.41 87.63 0)
+			(at 106.68 87.63 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 105.41 87.63 0)
+			(at 106.68 87.63 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(pin "1" (uuid "3007b82e-6eee-5500-83f7-8baa16aad901"))
+		(pin "1" (uuid "3b65ddd0-e107-5e4d-98bd-c50427ab2021"))
 		(instances
 			(project "senderboard"
 				(path "/7f4c48dc-89d4-5ed9-956b-efcd4acfb801"
@@ -2859,7 +2859,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 99.06 109.22 90)
+		(at 99.06 110.49 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2869,25 +2869,25 @@
 		(dnp no)
 		(uuid "4559b4e8-dac4-587a-b35c-0a92d6a6cb40")
 		(property "Reference" "C8"
-			(at 99.06 105.976 90)
+			(at 99.06 107.246 90)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "100nF"
-			(at 99.06 112.464 90)
+			(at 99.06 113.734 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
-			(at 99.06 109.22 90)
+		(property "Footprint" "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"
+			(at 99.06 110.49 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Datasheet" ""
-			(at 99.06 109.22 90)
+			(at 99.06 110.49 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" "Keramik direkt an der nRF-Buchse (VCC -> GND)"
-			(at 99.06 109.22 90)
+			(at 99.06 110.49 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -2901,7 +2901,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 105.41 109.22 0)
+		(at 105.41 110.49 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2911,26 +2911,26 @@
 		(dnp no)
 		(uuid "18015019-b5e4-57b2-981f-14ca4212f6ed")
 		(property "Reference" "#PWR007"
-			(at 105.41 109.22 0)
+			(at 105.41 110.49 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Value" "GND"
-			(at 105.41 113.03 0)
+			(at 105.41 114.3 0)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Footprint" ""
-			(at 105.41 109.22 0)
+			(at 105.41 110.49 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Datasheet" ""
-			(at 105.41 109.22 0)
+			(at 105.41 110.49 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 105.41 109.22 0)
+			(at 105.41 110.49 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -3304,7 +3304,7 @@
 			(at 250.19 27.374 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"
 			(at 250.19 24.13 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -3479,7 +3479,7 @@
 			(at 250.19 42.614 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"
 			(at 250.19 39.37 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -3654,7 +3654,7 @@
 			(at 250.19 59.124 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"
 			(at 250.19 55.88 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -3829,7 +3829,7 @@
 			(at 250.19 74.364 90)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Footprint" "Capacitor_THT:C_Disc_D3.0mm_W2.0mm_P2.50mm"
+		(property "Footprint" "Capacitor_THT:C_Rect_L4.0mm_W2.5mm_P2.50mm"
 			(at 250.19 71.12 90)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))

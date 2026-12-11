@@ -25,11 +25,11 @@ CONN_NAMES = {"J2": "J2 SCHALTER L", "J4": "J4 POTI LY", "J3": "J3 POTI LX",
 # Referenzen: feste Lage (x, y, Drehung). Bauteile ohne Eintrag: Referenz ausgeblendet.
 REF_POS = {
     "R1": None, "R2": None, "D1": None,          # None = mittig auf dem Koerper
-    "U3": (6.54, 10.3, 0),
+    "U3": (6.54, 9.2, 0),
     "C5": (3.6, 24.4, 0),
-    "C6": (10.33, 16.9, 0),
+    "C6": (13.85, 19.0, 0),
     "C7": (14.45, 25.5, 0),
-    "C8": (13.3, 35.0, 0),
+    "C8": (12.6, 35.0, 0),
     "C2": (4.4, 57.5, 0),
     "C1": (4.4, 74.61, 0),
     "C4": (40.6, 58.5, 0),
