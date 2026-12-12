@@ -117,11 +117,11 @@ PLACEMENT = {
     "C4": (LANE_RY, 58.5, 0),
     "C3": (LANE_RY, 73.3, 0),
     # --- 3,3 V fuer das Funkmodul (oben links) ---
-    "U3": (4.0, 14.0, 0),                 # TO-92: 1 GND, 2 IN, 3 OUT
+    "U3": (4.0, 14.0, 0),                 # LF33 TO-220 stehend: 1 IN, 2 GND, 3 OUT; Fahne zur Oberkante
     "C5": (2.6, 20.5, 0),
     "C6": (9.08, 19.0, 0),
     "C7": (8.6, 25.5, 0),
-    "C8": (15.6, NROW_HI, 270),           # direkt neben VCC/GND der Buchse (unter dem Modul, 5 mm hoch)
+    "C8": (15.2, NROW_HI, 270),           # direkt neben VCC/GND der Buchse (unter dem Modul, 5 mm hoch)
     # --- Einspeisung (unten rechts wie in der Skizze) ---
     "D1": (42.6, 76.4, 180),              # Kathode rechts (VIN), Anode links (an J1.1)
     "J1": (36.54, 84.0, 0),               # Kabel von unten, Pin 1 (+) links, Pin 2 (GND) rechts
@@ -130,7 +130,7 @@ PLACEMENT = {
 }
 
 # Bauhoehen (mm) fuer die Hoehenpruefungen
-HEIGHT = {"Resistor_THT": 2.5, "C_Disc": 5.0, "CP_Radial_D5": 11.0, "CP_Radial_D6": 11.0, "TO-92": 5.2,
+HEIGHT = {"Resistor_THT": 2.5, "C_Rect": 5.0, "CP_Radial_D5": 11.0, "CP_Radial_D6": 11.0, "TO-220": 19.0,
           "D_DO-41": 2.7, "JST_XH": 9.8, "TerminalBlock": 10.0, "MountingHole": 0.0, "Arduino_Nano": 8.5,
           "nRF24L01": 8.5}
 

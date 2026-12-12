@@ -9,6 +9,7 @@ Erzeugt:
   fertigung/gerber/                     Gerber (Protel-Endungen) + Excellon-Bohrdaten (PTH/NPTH getrennt)
   fertigung/senderboard_gerber.zip     dieselben Dateien zum Hochladen bei JLCPCB
   fertigung/stueckliste.csv             Stueckliste (deutsch, mit Bestellhinweisen, ";"-getrennt, UTF-8)
+  fertigung/reichelt_warenkorb.csv      Bestellliste Reichelt: Artikel-Nr. + Menge (aus reichelt.py + design.py)
   fertigung/positionen.csv              Bauteilpositionen (mm, Oberseite)
   fertigung/druckvorlage_1zu1.pdf       Platinenkante, Pad-Umrisse, Bauteilumrisse und Beschriftung 1:1 auf A4
                                         (nur Linien, keine Kupferflaechen -> wenig Tinte) fuer den Papiertest
@@ -32,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import design  # noqa: E402
+import reichelt  # noqa: E402
 
 PCB = os.path.join(HERE, "senderboard.kicad_pcb")
 FERT = os.path.join(HERE, "fertigung")
@@ -168,7 +170,7 @@ def bom():
             forms = ["%s (%s)" % (f_, " ".join(p["ref"] for p in parts if bauform(p["footprint"]) == f_))
                      for f_ in forms]
         rows.append([len(parts), " ".join(p["ref"] for p in parts), val.replace("uF", " µF").replace("nF", " nF"),
-                     desc, " / ".join(forms), order])
+                     desc, " / ".join(forms), order, reichelt_text(parts)])
     extra = [
         ["2", "-", "JST XHP-2", "Kabelseite Schalter J2, J5: Gehaeuse XHP-2 + 2 Crimpkontakte SXH-001T-P0.6 "
          "(oder fertig konfektionierte XH-Kabel); Pin 1 rot (+5 V), Pin 2 weiss (Signal)", "-",
@@ -181,11 +183,13 @@ def bom():
     ]
     with open(out, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, delimiter=";", lineterminator="\n")
-        w.writerow(["Pos", "Menge", "Referenzen", "Wert", "Beschreibung", "Bauform", "Bestellhinweis"])
+        w.writerow(["Pos", "Menge", "Referenzen", "Wert", "Beschreibung", "Bauform", "Bestellhinweis",
+                    "Reichelt Art.-Nr."])
         for i, r in enumerate(rows, 1):
             w.writerow([i] + r)
         for r in extra:
-            w.writerow(["+"] + r)
+            art = {"JST XHP-2": "JST XH2P BU", "JST XHP-3": "JST XH3P BU"}.get(r[2])
+            w.writerow(["+"] + r + ["%sx %s + Kontakte JST XH1 CKS" % (r[0], art) if art else "-"])
     # Gegenprobe: jede Referenz genau einmal
     seen = []
     for r in rows:
@@ -291,6 +295,51 @@ def bestueckungsplan():
     print("Bestueckungsplan -> render/bestueckungsplan.png")
 
 
+def reichelt_text(parts):
+    """Reichelt-Artikel fuer eine Stuecklistenzeile, z. B. '2x MPE 094-1-010 + 2x MPE 094-1-005'."""
+    qty = collections.OrderedDict()
+    for p in parts:
+        for art, n in reichelt.BAUTEIL.get(p["ref"], []):
+            qty[art] = qty.get(art, 0) + n
+    return " + ".join("%dx %s" % (n, a) for a, n in qty.items()) if qty else "-"
+
+
+def eur(x):
+    return ("%.2f" % x).replace(".", ",")
+
+
+def reichelt_csv():
+    """Bestellliste fuer Reichelt: je Artikel-Nr. eine Zeile, Mengen aus den Referenzen in design.PARTS."""
+    out = os.path.join(FERT, "reichelt_warenkorb.csv")
+    refs = [p["ref"] for p in design.PARTS]
+    fehlt = [r for r in refs if r not in reichelt.BAUTEIL and r not in reichelt.NICHT_BESTELLT]
+    fremd = [r for r in reichelt.BAUTEIL if r not in refs]
+    unbekannt = sorted(({a for lst in reichelt.BAUTEIL.values() for a, _ in lst} |
+                        {a for a, _, _, _ in reichelt.KABEL}) - set(reichelt.ARTIKEL))
+    if fehlt or fremd or unbekannt:
+        raise SystemExit("reichelt.py passt nicht zu design.py: ohne Artikel %s, unbekannte Referenzen %s, "
+                         "Artikel ohne Daten %s" % (fehlt, fremd, unbekannt))
+    qty, use = collections.OrderedDict(), {}
+    for ref in sorted(reichelt.BAUTEIL, key=refs.index):
+        for art, n in reichelt.BAUTEIL[ref]:
+            qty[art] = qty.get(art, 0) + n
+            use.setdefault(art, []).append(ref if n == 1 else "%s (%dx)" % (ref, n))
+    rows = [(a, n, n, " ".join(use[a])) for a, n in qty.items()]
+    rows += [(a, bestellt, bedarf, zweck) for a, bedarf, bestellt, zweck in reichelt.KABEL]
+    total = 0.0
+    with open(out, "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh, delimiter=";", lineterminator="\n")
+        w.writerow(["Artikelnummer", "Menge", "Bedarf", "Verwendung", "Beschreibung",
+                    "Einzelpreis EUR (Stand %s)" % reichelt.STAND, "Summe EUR",
+                    "Lieferbarkeit (Stand %s)" % reichelt.STAND])
+        for art, n, bedarf, zweck in rows:
+            desc, price, avail = reichelt.ARTIKEL[art]
+            total += n * price
+            w.writerow([art, n, bedarf, zweck, desc, eur(price), eur(n * price), avail])
+    print("Reichelt: %d Artikel, %d Teile, ca. %s EUR (Stand %s, ohne Versand) -> fertigung/reichelt_warenkorb.csv"
+          % (len(rows), sum(r[1] for r in rows), eur(total), reichelt.STAND))
+
+
 def main():
     os.makedirs(FERT, exist_ok=True)
     err, unc, par = drc()
@@ -299,6 +348,7 @@ def main():
     gerber()
     positions()
     bom()
+    reichelt_csv()
     druckvorlage()
     renders()
     bestueckungsplan()

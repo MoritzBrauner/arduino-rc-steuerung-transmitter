@@ -8,7 +8,7 @@ Erzeugt das komplette Projekt in der richtigen Reihenfolge neu. Aufruf mit dem K
   2. make_sch.py          Schaltplan senderboard.kicad_sch
   3. check_sch.py         ERC, Netzliste == design.py, senderboard_schaltplan.pdf
   4. make_pcb.py          Platine senderboard.kicad_pcb (+ .kicad_pro), Bahnen aus routes.py, Druck aus silk.py
-  5. check_design.py      Vergleich mit pins.h, main.cpp, Skizze, README-Steckertabelle; Pinbelegungen; Mechanik
+  5. check_design.py      Vergleich mit config.h, main.cpp, Skizze, README-Steckertabelle; Pinbelegungen; Mechanik
   6. make_fertigung.py    DRC-Bericht, Gerber-ZIP, Bohrdaten, Stueckliste, Positionen, Druckvorlage, Bilder
 Bricht beim ersten Fehler ab. Alle Schritte sind deterministisch (gleiche Eingaben -> gleiche Dateien).
 """
