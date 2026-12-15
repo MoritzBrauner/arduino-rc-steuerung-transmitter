@@ -863,7 +863,7 @@ def build():
         H("J3", "J4"), H("J6", "J7"), H("J8", "J9")]), notes=[
         "- Potis 5k..10k linear zwischen +5 V und GND (ratiometrisch zur ADC-Referenz AVCC = +5 V).",
         "- Pin-Reihenfolge wie Servokabel: 1 GND schwarz, 2 +5 V rot, 3 Schleifer weiss.",
-        "- J8 Modellwahl: Drehschalter 6 Stellungen, Kette 5 x 1k zwischen den Kontakten am Schalter, Kontakt 1 an GND, 6 an +5 V -> 0..5 V in 1-V-Stufen.",
+        "- J8 Modellwahl: Drehschalter 1x12, Kette 11 x 1k zwischen den Kontakten am Schalter, Kontakt 1 an GND, 12 an +5 V -> 0..5 V in Stufen von 0,45 V (Modell 0..11).",
         "- J9 Reserve-Poti S1 (roh uebertragen).",
     ])
     blocks["SW"] = Block("5  Schalter je Gehaeuseecke (JST XH 6-pol.) und Link-LED", VBox([

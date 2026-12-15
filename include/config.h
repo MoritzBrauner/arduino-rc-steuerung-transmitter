@@ -45,12 +45,13 @@ namespace config {
 
     } // namespace pins
 
-    // Modellwahl: Drehschalter mit 6 Stellungen, Kette 5 x 1k -> 0, 1, 2, 3, 4, 5 V
-    constexpr uint8_t MODEL_COUNT = 6;
+    // Modellwahl: Drehschalter 1x12, Kette 11 x 1k -> 0 .. 5 V in Stufen von 0,45 V (Stellung 1 = 0 V)
+    constexpr uint8_t MODEL_COUNT = 12;
     // Funkadresse je Modell. Modell 0 = bisherige Adresse, vorhandene Empfaenger laufen weiter.
     constexpr uint8_t ADDRESS_LEN = 5;
     const uint8_t ADDRESSES[MODEL_COUNT][ADDRESS_LEN + 1] = {
         "00100", "00101", "00102", "00103", "00104", "00105",
+        "00106", "00107", "00108", "00109", "00110", "00111",
     };
 
     namespace thresholds {

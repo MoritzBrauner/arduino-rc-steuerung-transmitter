@@ -17,8 +17,8 @@ Unterseite:
   - D3/D6: von den Vias ueber dem Nano quer nach rechts (D3_Y/D6_Y), an der rechten Kante runter zu
     J5 Pin 5 / Pin 6.
   - VIN: D1 -> rechte Kante hoch -> quer (VIN_Y) -> Via -> oben auf x 30,12 runter zu Nano Pad 30.
-  - ein Stueck SCK zur Buchse (wie Rev A).
-Oberseite: SPI, D3/D6 zwischen den Leisten hoch, +5 V beide Kanten mit Stichen, rechte Poti-Signale,
+  - das SPI-Kreuzungsfeld unter der nRF-Buchse (die gespiegelte Buchse dreht die Pinfolge um).
+Oberseite: SPI im Kanal, D3/D6 zwischen den Leisten hoch, +5 V beide Kanten mit Stichen, rechte Poti-Signale,
   linke Digitalsignale J2 -> Nano, D10 -> R5 -> J10, Teiler R1..R4, 3,3 V RF.
 """
 
@@ -27,24 +27,31 @@ def define(m):
     r = m.route
     ny = m.nano_y
     XL, XR = m.XL, m.XR                                # 14.88 / 30.12 (Nano-Leisten)
-    c2, c3, c4 = (m.ncol(k) for k in (2, 3, 4))        # 21.23 / 23.77 / 26.31 (nRF-Spalten)
     MID = m.NRF_CY                                     # 35.0: Luecke zwischen den Reihen der Buchse
     UX, BY = m.UNDER_X, m.BAND_Y
     LB, LT, RT = m.LANE_L_B, m.LANE_L_T, m.LANE_R_T
     EDGE_L, EDGE_R = m.EDGE_L, m.EDGE_R                # 1.5 / 44.1
     DY = 1.75                                          # +5 V knapp unter Pin 1 (GND) vorbei zu Pin 2
     P2L, P2R = m.XH_L + 2.5, m.XH_R - 2.5              # 6.7 / 38.3: Pin 2 (+5 V) der liegenden Stecker
-    SCK_X = 27.8
     GAP_AREF_A0 = round((ny(19) + 0.9 + ny(18) - 0.65) / 2, 3)   # 77.145: Mitte der Luecke Pad 19 (rund) / 18 (oval)
 
     # =====================================================================
-    # Funk: SPI im Kanal unter dem Nano (Oberseite), Spuren von links nach rechts CE, CSN, MOSI, MISO, SCK
+    # Funk: SPI. Oben im Kanal unter dem Nano in Nano-Pinfolge hoch (SPI_DOWN), unter der gespiegelten
+    # Buchse Kreuzungsfeld auf der Unterseite (SPI_ROW), an der Zielspalte wieder hoch (SPI_UP).
     # =====================================================================
-    r("D7_NRF_CE", "U1.10", (c2, ny(10)), "U2.3")
-    r("D8_NRF_CSN", "U1.11", ((c2 + c3) / 2, ny(11)), ((c2 + c3) / 2, MID), "U2.4")
-    r("D11_NRF_MOSI", "U1.14", ((c3 + c4) / 2, ny(14)), ((c3 + c4) / 2, MID), "U2.6")
-    r("D12_NRF_MISO", "U1.15", (c4, ny(15)), "U2.7")
-    r("D13_NRF_SCK", "U1.16", (SCK_X, ny(16)), (SCK_X, 40.0), "V", (c3, 40.0), "U2.5")
+    def spi(net, key, nano_pad, nrf_pad, slot=False):
+        xd, xu, yr = m.SPI_DOWN[key], m.SPI_UP[key], m.SPI_ROW[key]
+        pts = ["U1.%d" % nano_pad, (xd, ny(nano_pad)), (xd, yr), "V", (xu, yr), "V"]
+        if slot:                                   # obere Reihe: durch die Luecke der unteren Reihe, dann schraeg
+            pts.append((xu, MID))
+        pts.append("U2.%d" % nrf_pad)
+        r(net, *pts)
+
+    spi("D7_NRF_CE", "CE", 10, 3)
+    spi("D8_NRF_CSN", "CSN", 11, 4, slot=True)
+    spi("D11_NRF_MOSI", "MOSI", 14, 6, slot=True)
+    spi("D12_NRF_MISO", "MISO", 15, 7)
+    spi("D13_NRF_SCK", "SCK", 16, 5)
 
     # =====================================================================
     # Versorgung
@@ -86,6 +93,17 @@ def define(m):
       "J2.3", layer="B")
     r("A7_SCHALTER_SA", "J2.3", (7.6, m.Y_ECKE_L + 5.0), (7.6, 34.9), (m.PLACEMENT["R1"][0], 34.9), "R1.1")
     r("A7_SCHALTER_SA", (m.PLACEMENT["R1"][0], 34.9), "R2.1")
+    # GND rechts: R4 Pad 2 und die Pin-1-Pads der rechten Stecker haengen oben zwischen den +5-V-Stichen in
+    # abgeschnuerten Flaechenresten -> unten durchverbinden (R4.2 -> J5.1 -> J7.1 -> J6.1)
+    r("GND", "R4.2", (m.XH_R - 5.3, m.Y_ECKE_R), "J5.1", "J7.1", "J6.1", (m.XH_R, 80.0), "J1.2", layer="B")
+    # GND des Kreuzungsfelds: die Flaeche unter der nRF-Buchse ist von +5 V (Band, Jog, Abgang) und D9
+    # eingeschlossen -> nRF-GND ueber eine Via und C8 Pad 2 (oben) an die Hauptflaeche
+    r("GND", "U2.1", (27.7, 36.6), "V", (27.7, m.PLACEMENT["C8"][1] - 2.54), "C8.2", layer="B")
+    # GND von Nano-Pad 29 (zwischen VIN und RESET eingeklemmt): kurzer Stummel nach links in die Masseflaeche
+    # rechts unter dem Kreuzungsfeld; die haengt zwischen +5-V-Jog, D9 und den Via-Zeilen -> Naehvia an die
+    # Oberseite neben R4
+    r("GND", "U1.29", (28.6, ny(29)), layer="B")
+    r("GND", (34.0, 35.2), "V", (34.0, 36.4), layer="B")
     # GND von R2: die Masseflaeche kommt zwischen den Bahnen nicht an R2 heran -> eigene Bahn zu Nano-Pad 4
     r("GND", "R2.2", (m.PLACEMENT["R2"][0] - 2.54, 39.6), (m.GND_R2_X, 39.6), (m.GND_R2_X, ny(4)), "U1.4")
     to_left("A5_POTI_LY", 24, "A5", LB["A5"], m.Y_LY, "J4.3")

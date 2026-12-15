@@ -1,6 +1,6 @@
 ﻿Pos;Menge;Referenzen;Wert;Beschreibung;Bauform;Bestellhinweis;Reichelt Art.-Nr.
 1;1;U1;Arduino Nano;Steckplatz Arduino Nano (ATmega328P, 5 V): 2 Buchsenleisten 1x15, Reihenabstand 15,24 mm, USB unten;Arduino_Nano_Sockel;"2x Buchsenleiste 1x15, RM 2,54, gerade (oder 1x40 auf 15 kuerzen); Nano selbst ist vorhanden";2x MPE 094-1-010 + 2x MPE 094-1-005
-2;1;U2;nRF24L01+PA+LNA;Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4, Modul zeigt nach oben;nRF24L01_PA_LNA_Buchse_2x04;"1x Buchsenleiste 2x4, RM 2,54, gerade; Modul vorhanden";1x MPE 094-2-008
+2;1;U2;nRF24L01+PA+LNA;Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4 auf der Unterseite, Modul unter der Platine, Antenne nach oben;nRF24L01_PA_LNA_Buchse_2x04;"1x Buchsenleiste 2x4, RM 2,54, gerade; Modul vorhanden";1x MPE 094-2-008
 3;1;U3;LF33ABV;LDO-Spannungsregler 3,3 V / 500 mA fuer das Funkmodul, aus +5 V des Nano (TO-220 stehend: 1 IN, 2 GND, 3 OUT);TO-220-3_Vertical;ST LF33ABV (TO-220), kein Kuehlkoerper noetig;1x LF33ABV
 4;1;J1;PWR;Schraubklemme 2-pol. RM 5,08 fuer den Akku: 1 = Plus (6,5..12 V), 2 = GND;TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal;Phoenix MKDS 1,5/2-5,08 oder kompatibel (z. B. AKL 101-02);1x MKDS 1,5 2 5,08
 5;1;J2;ECKE_L;Stecker Gehaeuseecke links, JST XH 6-pol. stehend an der Kante, Pin 1 oben: 1 GND, 2 +5 V, 3 SA (3-Stufen analog, Mittelkontakt), 4 SC1, 5 SC2 (3-Stufen digital, gegen GND), 6 Schulter-Taster;JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical;JST B6B-XH-A (stehend);1x JST XH6P ST
@@ -9,7 +9,7 @@
 8;1;J5;ECKE_R;Stecker Gehaeuseecke rechts, JST XH 6-pol. stehend an der Kante, Pin 1 unten: 1 GND, 2 +5 V, 3 SB (3-Stufen analog, Mittelkontakt), 4 SD1, 5 SD2 (3-Stufen digital, gegen GND), 6 Schulterschalter;JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical;JST B6B-XH-A (stehend);1x JST XH6P ST
 9;1;J6;POTI_RX;Stecker Poti rechts X, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss);JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend);1x JST XH3P ST
 10;1;J7;POTI_RY;Stecker Poti rechts Y, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss);JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend);1x JST XH3P ST
-11;1;J8;MODELL;"Stecker Drehschalter Modellwahl, JST XH 3-pol.: 1 = GND, 2 = +5 V, 3 = Schleifer; Widerstandskette 5 x 1k zwischen den Kontakten 1..6 sitzt am Schalter (0, 1, 2, 3, 4, 5 V)";JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend);1x JST XH3P ST
+11;1;J8;MODELL;"Stecker Drehschalter Modellwahl, JST XH 3-pol.: 1 = GND, 2 = +5 V, 3 = Schleifer; Widerstandskette 11 x 1k zwischen den Kontakten 1..12 sitzt am Schalter (0 .. 5 V in Stufen von 0,45 V)";JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend);1x JST XH3P ST
 12;1;J9;POTI_S1;Stecker Reserve-Poti S1, JST XH 3-pol. wie Servokabel: 1 = GND, 2 = +5 V, 3 = Schleifer;JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical;JST B3B-XH-A (stehend);1x JST XH3P ST
 13;1;J10;LED;Stecker Link-LED (optional), JST XH 2-pol.: 1 = GND (Kathode), 2 = Anode (D10 ueber R5 1k);JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical;JST B2B-XH-A (stehend);1x JST XH2P ST
 14;1;D1;1N5817;Schottky-Diode 1 A / 20 V: Akku -> VIN des Nano, Verpolschutz (Ring = Kathode);D_DO-41_SOD81_P7.62mm_Horizontal;1N5817 (DO-41);1x 1N 5817

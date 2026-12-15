@@ -299,13 +299,22 @@ def main():
         fail("J1 Belegung")
     # nRF: Padlage relativ zu Pad 1 wie RF_Module:nRF24L01_Breakout (bis auf die Drehung)
     ref_fp = pcbnew.FootprintLoad(os.path.join(M.FP_DIR, "RF_Module.pretty"), "nRF24L01_Breakout")
+    b.Add(ref_fp)
     ref_fp.SetOrientationDegrees(M.PLACEMENT["U2"][2])
+    if "U2" in M.FLIPPED:
+        ref_fp.Flip(ref_fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
     rp = {p.GetNumber(): p.GetPosition() for p in ref_fp.Pads()}
     up = {p.GetNumber(): p.GetPosition() for p in fps["U2"].Pads()}
     same = all(abs((rp[n].x - rp["1"].x) - (up[n].x - up["1"].x)) < 1000 and
                abs((rp[n].y - rp["1"].y) - (up[n].y - up["1"].y)) < 1000 for n in rp)
+    b.Remove(ref_fp)
     names = {str(i): pad("U2", str(i)).GetNetname() for i in range(1, 9)}
-    print("     U2 nRF-Buchse: Padlage %s RF_Module:nRF24L01_Breakout (gleich gedreht)" % ("==" if same else "!="))
+    side_ok = (fps["U2"].GetLayer() == pcbnew.B_Cu) == ("U2" in M.FLIPPED)
+    print("     U2 nRF-Buchse: auf der %s, Padlage %s RF_Module:nRF24L01_Breakout (gleich gedreht%s)"
+          % ("Unterseite" if fps["U2"].GetLayer() == pcbnew.B_Cu else "Oberseite", "==" if same else "!=",
+             " und gespiegelt" if "U2" in M.FLIPPED else ""))
+    if not side_ok:
+        fail("nRF-Buchse auf der falschen Seite")
     print("        Pads 1-8: %s" % ", ".join("%s=%s" % (k, names[k]) for k in sorted(names, key=int)))
     if not same:
         fail("nRF-Padlage weicht von RF_Module:nRF24L01_Breakout ab")
@@ -381,18 +390,19 @@ def main():
             if hh > 5.0:
                 fail("%s ist %.1f mm hoch und steht an der USB-Buchse" % (ref, hh))
     print("   Bauteile an der USB-Buchse (+-4 mm seitlich): %s" % (", ".join(near) or "keine"))
-    for name, body in (("Nano", M.NANO_BODY), ("nRF-Modul", M.NRF_BODY)):
+    for name, body, side in (("Nano", M.NANO_BODY, "F"), ("nRF-Modul", M.NRF_BODY, M.NRF_SIDE)):
         under = []
         for ref, fp in sorted(fps.items()):
-            if ref in ("U1", "U2") or ref.startswith("H"):
+            if ref in ("U1", "U2") or ref.startswith("H") or (ref in M.FLIPPED) != (side == "B"):
                 continue
-            cy_ = fp.GetCourtyard(pcbnew.F_CrtYd)
+            cy_ = fp.GetCourtyard(pcbnew.B_CrtYd if ref in M.FLIPPED else pcbnew.F_CrtYd)
             if cy_.OutlineCount() and M.rect_gap(M.bbox_mm(cy_), body) == 0.0:
                 hh = M.part_height(design.PARTS_BY_REF[ref]["footprint"])
                 under.append("%s %.1f" % (ref, hh))
                 if hh > 6.0:
                     fail("%s (%.1f mm) unter dem %s" % (ref, hh, name))
-        print("   unter dem %s (Bauhoehe mm, max. 6): %s" % (name, ", ".join(under) or "-"))
+        print("   unter dem %s (%s, Bauhoehe mm, max. 6): %s" % (name, "Unterseite" if side == "B" else "Oberseite",
+                                                               ", ".join(under) or "-"))
     vias = [t for t in b.GetTracks() if t.GetClass() == "PCB_VIA"]
     length = {pcbnew.F_Cu: 0.0, pcbnew.B_Cu: 0.0}
     widths = {}

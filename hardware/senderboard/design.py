@@ -28,8 +28,9 @@ Nano-Sockel (senderboard:Arduino_Nano_Sockel): Pads 1..30 wie Module:Arduino_Nan
 MCU_Module:Arduino_Nano_v3.x (1 = D1/TX ... 15 = D12, 16 = D13 ... 30 = VIN). Auf der Platine liegt der
 Nano wie in der Skizze: Bauteilseite oben, USB an der Unterkante.
 nRF-Buchse (senderboard:nRF24L01_PA_LNA_Buchse_2x04): Pads 1..8 = Modulpins GND, VCC, CE, CSN, SCK, MOSI,
-MISO, IRQ, Lage wie RF_Module:nRF24L01_Breakout. Auf der Platine um 90 Grad gedreht: Modul und SMA zeigen
-nach oben (ueber die Oberkante hinaus), wie in der Skizze.
+MISO, IRQ, Lage wie RF_Module:nRF24L01_Breakout. Auf der Platine um 90 Grad gedreht und auf der UNTERSEITE
+(make_pcb.FLIPPED, links/rechts gespiegelt: Pad 1 rechts): Modul unter der Platine, SMA zeigt nach oben
+ueber die Oberkante hinaus. Oben passt das Modul nicht ins Gehaeuse.
 """
 
 TITLE = "Senderboard MTX-47 (Nano + nRF24)"
@@ -89,7 +90,7 @@ _p("U1", "Arduino Nano", FP_NANO, "MCU_Module:Arduino_Nano_v3.x",
    "Steckplatz Arduino Nano (ATmega328P, 5 V): 2 Buchsenleisten 1x15, Reihenabstand 15,24 mm, USB unten",
    "2x Buchsenleiste 1x15, RM 2,54, gerade (oder 1x40 auf 15 kuerzen); Nano selbst ist vorhanden")
 _p("U2", "nRF24L01+PA+LNA", FP_NRF, "RF:NRF24L01_Breakout",
-   "Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4, Modul zeigt nach oben",
+   "Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4 auf der Unterseite, Modul unter der Platine, Antenne nach oben",
    "1x Buchsenleiste 2x4, RM 2,54, gerade; Modul vorhanden")
 _p("U3", "LF33ABV", FP_TO220, "Regulator_Linear:LF33_TO220",
    "LDO-Spannungsregler 3,3 V / 500 mA fuer das Funkmodul, aus +5 V des Nano (TO-220 stehend: 1 IN, 2 GND, 3 OUT)",
@@ -123,7 +124,7 @@ _p("J7", "POTI_RY", FP_XH(3), SYM_CONN(3),
    "JST B3B-XH-A (stehend)")
 _p("J8", "MODELL", FP_XH(3), SYM_CONN(3),
    "Stecker Drehschalter Modellwahl, JST XH 3-pol.: 1 = GND, 2 = +5 V, 3 = Schleifer; Widerstandskette "
-   "5 x 1k zwischen den Kontakten 1..6 sitzt am Schalter (0, 1, 2, 3, 4, 5 V)",
+   "11 x 1k zwischen den Kontakten 1..12 sitzt am Schalter (0 .. 5 V in Stufen von 0,45 V)",
    "JST B3B-XH-A (stehend)")
 _p("J9", "POTI_S1", FP_XH(3), SYM_CONN(3),
    "Stecker Reserve-Poti S1, JST XH 3-pol. wie Servokabel: 1 = GND, 2 = +5 V, 3 = Schleifer",

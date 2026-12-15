@@ -37,7 +37,7 @@ REF_POS = {
     "C5": (3.6, 24.4, 0),
     "C6": (13.85, 19.0, 0),
     "C7": (14.45, 25.5, 0),
-    "C8": (21.3, 24.5, 0),
+    "C8": (29.2, 27.0, 0),
     # R1-R4 (alle 10k, untereinander tauschbar) ohne Referenz: kein Platz neben den Eckensteckern
     "R5": (11.4, 84.3, 0),
 }
@@ -53,6 +53,8 @@ def add_text(board, m, txt, x, y, size=TXT, rot=0, justify="center", layer=pcbne
     t.SetTextAngleDegrees(rot)
     t.SetHorizJustify({"left": pcbnew.GR_TEXT_H_ALIGN_LEFT, "right": pcbnew.GR_TEXT_H_ALIGN_RIGHT,
                        "center": pcbnew.GR_TEXT_H_ALIGN_CENTER}[justify])
+    if layer == pcbnew.B_SilkS:
+        t.SetMirrored(True)            # von unten lesbar
     t.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
     board.Add(t)
     return t
@@ -141,11 +143,12 @@ def misc(board, m):
     add_text(board, m, "USB", x0, 86.0)
     add_poly(board, m, [(x0 - 0.8, 87.0), (x0 + 0.8, 87.0), (x0, 88.2)])
     add_text(board, m, "NANO", x0, 45.8)
-    # Funkmodul (unter dem Modul, beim Bestuecken sichtbar; rechts neben C8)
-    xm = 27.5
-    add_text(board, m, "nRF24 PA+LNA", xm, 30.0)
-    add_text(board, m, "Modul nach oben", xm, 28.0)
-    add_poly(board, m, [(xm - 0.8, 26.4), (xm + 0.8, 26.4), (xm, 25.2)])
+    # Funkmodul: Buchse und Modul sitzen auf der Unterseite, Antenne zeigt nach oben
+    xm = 22.5
+    add_text(board, m, "nRF24 auf Unterseite", xm, 23.0)
+    add_text(board, m, "Antenne nach oben", xm, 21.0)
+    add_poly(board, m, [(xm - 0.8, 19.7), (xm + 0.8, 19.7), (xm, 18.5)])
+    add_text(board, m, "nRF24 PA+LNA, Buchse 2x4", 22.5, 40.5, layer=pcbnew.B_SilkS)   # unten, spiegelverkehrt
     # Titel oben rechts
     xt = (32.3 + m.BOARD_W) / 2.0
     add_text(board, m, "Senderboard", xt, 11.0)

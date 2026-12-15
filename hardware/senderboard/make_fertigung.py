@@ -9,7 +9,8 @@ Erzeugt:
   fertigung/gerber/                     Gerber (Protel-Endungen) + Excellon-Bohrdaten (PTH/NPTH getrennt)
   fertigung/senderboard_gerber.zip     dieselben Dateien zum Hochladen bei JLCPCB
   fertigung/stueckliste.csv             Stueckliste (deutsch, mit Bestellhinweisen, ";"-getrennt, UTF-8)
-  fertigung/reichelt_warenkorb.csv      Bestellliste Reichelt: Artikel-Nr. + Menge (aus reichelt.py + design.py)
+  fertigung/reichelt_warenkorb.csv      Bestellliste Reichelt: Artikel-Nr. + Menge (aus reichelt.py + design.py),
+                                        Platine, Kabelseite und Bedienelemente im Gehaeuse
   fertigung/positionen.csv              Bauteilpositionen (mm, Oberseite)
   fertigung/druckvorlage_1zu1.pdf       Platinenkante, Pad-Umrisse, Bauteilumrisse und Beschriftung 1:1 auf A4
                                         (nur Linien, keine Kupferflaechen -> wenig Tinte) fuer den Papiertest
@@ -289,8 +290,8 @@ def bestueckungsplan():
         pos = bb.Centre()
         if ref == "U1":
             pos = pcbnew.VECTOR2I(pcbnew.FromMM(OX + 22.5), pcbnew.FromMM(OY + 60.0))
-        if ref == "U2":
-            pos = pcbnew.VECTOR2I(pcbnew.FromMM(OX + 22.5), pcbnew.FromMM(OY + 22.5))
+        if ref == "U2":   # Buchse auf der Unterseite: Referenz oben zwischen Hinweistext und Pads
+            pos = pcbnew.VECTOR2I(pcbnew.FromMM(OX + 22.5), pcbnew.FromMM(OY + 30.5))
         f.SetPosition(pos)
         if bb.GetHeight() > bb.GetWidth() * 1.3 and ref not in ("U1", "U2"):
             f.SetTextAngleDegrees(90)
@@ -319,7 +320,8 @@ def reichelt_csv():
     fehlt = [r for r in refs if r not in reichelt.BAUTEIL and r not in reichelt.NICHT_BESTELLT]
     fremd = [r for r in reichelt.BAUTEIL if r not in refs]
     unbekannt = sorted(({a for lst in reichelt.BAUTEIL.values() for a, _ in lst} |
-                        {a for a, _, _, _ in reichelt.KABEL}) - set(reichelt.ARTIKEL))
+                        {a for a, _, _, _ in reichelt.KABEL} |
+                        {a for a, _, _, _ in reichelt.BEDIENELEMENTE}) - set(reichelt.ARTIKEL))
     if fehlt or fremd or unbekannt:
         raise SystemExit("reichelt.py passt nicht zu design.py: ohne Artikel %s, unbekannte Referenzen %s, "
                          "Artikel ohne Daten %s" % (fehlt, fremd, unbekannt))
@@ -330,6 +332,16 @@ def reichelt_csv():
             use.setdefault(art, []).append(ref if n == 1 else "%s (%dx)" % (ref, n))
     rows = [(a, n, n, " ".join(use[a])) for a, n in qty.items()]
     rows += [(a, bestellt, bedarf, zweck) for a, bedarf, bestellt, zweck in reichelt.KABEL]
+    rows += [(a, bestellt, bedarf, "Gehaeuse: " + zweck) for a, bedarf, bestellt, zweck in reichelt.BEDIENELEMENTE]
+    # gleicher Artikel aus mehreren Gruppen (z. B. 1k fuer R5 und die Kette): eine Zeile, Mengen zusammen
+    merged = collections.OrderedDict()
+    for a, n, bedarf, zweck in rows:
+        if a in merged:
+            m_n, m_bedarf, m_zweck = merged[a]
+            merged[a] = (max(m_n + n - min(m_n, n), m_bedarf + bedarf), m_bedarf + bedarf, m_zweck + " | " + zweck)
+        else:
+            merged[a] = (n, bedarf, zweck)
+    rows = [(a, n, bedarf, zweck) for a, (n, bedarf, zweck) in merged.items()]
     total = 0.0
     with open(out, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, delimiter=";", lineterminator="\n")

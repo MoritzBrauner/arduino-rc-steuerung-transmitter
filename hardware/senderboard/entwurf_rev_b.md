@@ -22,13 +22,15 @@ Nicht Ziel: Telemetrie, Akkumessung, Summer, Display. Kein Port-Expander, kein z
 | 3-Stufen-Schalter SB (analog) | oben rechts, inneres Loch | A6, Teiler 2 × 10k auf dem Board |
 | 3-Stufen-Schalter SC (digital) | oben links, zweites Loch | D2 + D4 (`SC1`, `SC2`) |
 | 3-Stufen-Schalter SD (digital) | oben rechts, zweites Loch | D9 + D3 (`SD1`, `SD2`) |
-| Drehschalter Modellwahl, 6 Stellungen | unten links | A1, Widerstandskette 5 × 1k am Schalter |
+| Drehschalter Modellwahl, 1×12 | unten links | A1, Widerstandskette 11 × 1k am Schalter |
 | Reserve-Poti S1 | unten (links oder rechts, Kabel entscheidet) | A0 |
 | Link-LED (optional) | oben Mitte, Lichtleiter | D10 über 1k |
 
 Alle Schalter schalten gegen GND, die Digitalpins laufen mit internem Pull-up. Analoge 3-Stufen-Schalter:
 Mittelkontakt an S, Außenkontakte an + und −, Teiler 2 × 10k am Pin ergibt 0 / 2,5 / 5 V.
-Drehschalter: Kontakt 1 an −, Kontakt 6 an +, dazwischen je 1k, Schleifer an S (0 … 5 V in 1-V-Stufen).
+Drehschalter: Kontakt 1 an −, Kontakt 12 an +, dazwischen je 1k, Schleifer an S (0 … 5 V in Stufen von
+0,45 V, Modell 0 … 11). Zwölf statt sechs Stellungen kosten nichts: 93 ADC-Schritte je Stufe, die Messung
+ist ratiometrisch zur selben 5 V.
 
 ## Stecker (JST XH)
 
@@ -59,6 +61,15 @@ SA–SD als 0/1/2, SW_L/SW_R als 0/1. Die Modellnummer wählt die Funkadresse au
 Schreibadresse umgestellt. Empfänger müssen das neue Paket kennen und sollten nach ~0,5 s ohne Paket
 auf Neutral gehen.
 
+## nRF-Buchse auf der Unterseite
+
+Das Modul passt oben nicht ins Gehäuse. Die Buchse sitzt deshalb auf der Unterseite, das Modul liegt unter
+der Platine und zeigt wie bisher mit der Antenne nach oben über die Oberkante. Außenmaß, Lage der Leiste
+und des Nano bleiben; nur die Pads sind links/rechts gespiegelt (Pad 1 GND rechts unten, von oben
+gesehen). Folge: Die Pinfolge der Buchse ist umgekehrt zur Pinfolge am Nano, also kreuzen sich die fünf
+SPI-Leitungen in einem Via-Feld unter der Buchse (y 38,4 … 42,8): oben in Nano-Reihenfolge hoch,
+unten je Signal eine Querzeile, an der Zielspalte wieder nach oben. Der +5-V-Jog liegt darunter (y 45,5).
+
 ## Routing (umgesetzt in make_pcb.py / routes.py)
 
 - Nano-Pins sind ab Rev B fast vollständig belegt, deshalb sind die Lücken der linken Leiste als
@@ -80,7 +91,9 @@ auf Neutral gehen.
   zum Nano.
 - Masse: Flächen auf beiden Lagen; R2 Pad 2 (links) bekommt eine eigene Bahn zu Nano-Pad 4, weil die
   Fläche zwischen den Bändern nicht hinkommt.
-- Ergebnis: DRC 0 Fehler, 0 Warnungen, 6 Durchkontaktierungen, Schaltplan-Parität sauber.
+- Masse: zusätzliche Bahnen/Vias, wo die Flächen abgeschnürt sind (R2, Nano-Pad 29, nRF-GND über C8,
+  rechte Pin-1-Pads bis zur Akku-Klemme, Nähvia neben R4).
+- Ergebnis: DRC 0 Fehler, 0 Warnungen, 17 Durchkontaktierungen, Schaltplan-Parität sauber.
 
 ## Offen
 

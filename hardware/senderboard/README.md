@@ -13,9 +13,10 @@ und die Pinbelegung aus [`include/config.h`](../../include/config.h).
 ## Was ist drauf?
 
 - **Platine 45 × 90 mm** (Außenmaß der Skizze), 2 Lagen, nur bedrahtete Bauteile.
-- **U2 Funkmodul** in einer Buchse 2×4, genau an der Stelle aus der Skizze: Mitte der Leiste 22,5 mm
-  von links und 35,0 mm von oben. Das Modul steht nach oben, Modulende und SMA ragen über die
-  Oberkante (laut Skizze 1,9 mm).
+- **U2 Funkmodul** in einer Buchse 2×4 **auf der Unterseite**, genau an der Stelle aus der Skizze: Mitte
+  der Leiste 22,5 mm von links und 35,0 mm von oben. Das Modul liegt unter der Platine und zeigt nach
+  oben, Modulende und SMA ragen über die Oberkante (laut Skizze 1,9 mm). Oben passt es nicht ins Gehäuse.
+  Die Pads sind dafür links/rechts gespiegelt (Pad 1 GND rechts unten, von oben gesehen).
 - **U1 Arduino Nano** senkrecht darunter wie in der Skizze, USB an der Unterkante. Je Reihe eine
   Buchsenleiste 1×10 und eine 1×5 stumpf aneinander (= 1×15).
 - **U3 LF33ABV** (3,3 V, TO-220 stehend, ca. 16 mm hoch, etwa so hoch wie die SMA-Buchse des Moduls)
@@ -66,10 +67,17 @@ passt also ohne Kreuzen.
 - Schulterschalter (T = Taster links, K = Kippschalter rechts): ein Kontakt an `-`, der andere an Pin 6.
 - `-` und `+` dürfen im Kabelbaum verzweigen (ein Ring für alle Schalter der Ecke).
 
-**Drehschalter Modellwahl (J8)**: 1×12 mit Anschlag auf 6 Stellungen. Zwischen die Kontakte 1–6
-kommen fünf 1k-Widerstände als Kette (direkt an die Lötfahnen), Kontakt 1 an `-`, Kontakt 6 an `+`,
-Schleifer an `S`. Stellung 1 … 6 liefert 0, 1, 2, 3, 4, 5 V; die Firmware macht daraus Modell 0 … 5 und
-wählt die Funkadresse.
+**Drehschalter Modellwahl (J8)**: Stufenschalter 1×12. Zwischen die Kontakte 1–12 kommen elf
+1k-Widerstände als Kette (direkt an die Lötfahnen, Beine kurz), Kontakt 1 an `-`, Kontakt 12 an `+`,
+Schleifer an `S`. Stellung 1 … 12 liefert 0 … 5 V in Stufen von 0,45 V (etwa 93 ADC-Schritte je Stufe);
+die Firmware rundet auf die nächste Stufe, macht daraus Modell 0 … 11 und wählt die Funkadresse aus
+`config::ADDRESSES`. Stellungen ohne Modell sind einfach Stellungen, auf denen niemand antwortet
+(Link-LED bleibt aus). Elektrisch sieht der Nano ein Poti mit Rastung, deshalb reichen drei Adern.
+
+```
+ +   ── K12 ─1k─ K11 ─1k─ K10 ─ … ─ K2 ─1k─ K1 ── -
+                 Schleifer ──────────────────── S
+```
 
 Die Potis (5k–10k linear) hängen zwischen +5 V und GND, der Schleifer geht auf `S`. Vertauschte Enden
 drehen nur die Richtung um (im Code oder durch Umstecken der Außenanschlüsse korrigierbar).
@@ -105,6 +113,8 @@ Modells nichts weiterfährt.
 - Glättungskondensatoren C1–C4 an den Stick-Schleifern entfallen (kein Platz; 10k-Potis sind als
   ADC-Quelle in Ordnung).
 - Andere Pinbelegung der Sticks (A2–A5), damit die Leiterbahnen kreuzungsfrei bleiben; `config.h` passt.
+- nRF-Buchse auf der Unterseite (Pads gespiegelt). Weil damit die Pinfolge des Moduls umgekehrt zur
+  Nano-Pinfolge liegt, kreuzen sich die fünf SPI-Leitungen in einem kleinen Via-Feld unter der Buchse.
 
 ## In KiCad öffnen
 
@@ -131,11 +141,12 @@ nächsten Lauf der Skripte **überschrieben**. Dauerhafte Änderungen gehören i
 
 Vor dem Bestellen messen und prüfen:
 
-- **Funkmodul:** Modul mit den Pins auf die 2×4-Pads legen, SMA nach oben. **GND und VCC** (auf dem
-  Modul beschriftet) müssen auf den beiden linken Pads liegen: GND unten (Dreieck im Druck), VCC
-  darüber. Der Modulumriss auf der Druckvorlage stammt aus der Skizze (15 × 41 mm, Leiste quer
-  mittig). Sitzt die Leiste auf dem echten Modul seitlich versetzt, steht das Modul entsprechend weiter
-  links oder rechts – im Gehäuse prüfen.
+- **Funkmodul:** Ausdruck umdrehen (die Buchse sitzt unten), Modul mit den Pins auf die 2×4-Pads
+  legen, SMA nach oben. Von oben gesehen liegen **GND und VCC** (auf dem Modul beschriftet) auf den
+  beiden **rechten** Pads: GND unten (eckiges Pad), VCC darüber; von unten gesehen also links. Der
+  Modulumriss auf der Druckvorlage stammt aus der Skizze (15 × 41 mm, Leiste quer mittig). Sitzt die
+  Leiste auf dem echten Modul seitlich versetzt, steht das Modul entsprechend weiter links oder
+  rechts – im Gehäuse prüfen, jetzt unter der Platine.
 - **Nano:** Reihenabstand 15,24 mm (Mitte zu Mitte). USB-Buchse zeigt zur Unterkante.
 - **Elkos:** C7 Ø 6,3 mm (Raster 2,5), C5 und C6 Ø 5 mm (Raster 2). Gekaufte Elkos auf die Kreise im
   Ausdruck stellen.
@@ -154,11 +165,19 @@ Menge**, dazu Verwendung, Preis und Lieferbarkeit (Stand im Spaltenkopf). Im Rei
 „Artikelnummer" die Nummer genau so eintragen (mit Leerzeichen und Komma, z. B. `MKDS 1,5 2 5,08`) und
 die Menge setzen. Vor dem Bestellen prüfen, ob jede Zeile noch „ab Lager" ist.
 
-- Nicht enthalten: Arduino Nano und Funkmodul (vorhanden), Potis, Schalter, Drehschalter mit den
-  fünf 1k der Kette, LED, Kabel, Akku und die Befestigung H1–H2 (Schrauben und Abstandshalter je nach
-  Gehäuse).
-- Die 6-poligen XH-Teile (`JST XH6P ST`, `JST XH6P BU`) und `METALL 1,00K` sind in `reichelt.py` noch
-  nicht gegen reichelt.de geprüft (Spalte Lieferbarkeit „prüfen").
+- Die Liste hat drei Teile: Platine (aus `design.py`), Kabelseite der Stecker (`KABEL`) und die
+  Bedienelemente im Gehäuse (`BEDIENELEMENTE`, Spalte Verwendung „Gehäuse: …"): 4 × Kippschalter
+  EIN-AUS-EIN `MS 500C` (SA–SD), Schulter-Taster `MS 500E`, Drehschalter `DS 1` (Lorlin, 1×12
+  Stellungen) mit 11 × `METALL 1,00K`, Reserve-Poti `PO6M-LIN 10K`, Knebelknopf
+  `KNEBEL 20-6 SW`, Potiknopf `KNOPF 14M-6 SW`, LED `5634G3C-KSA-A` und Litze 0,14 mm² in sechs
+  Farben (`LITZE SW/RT/WS/GE/GN/BL`, passt in die XH-Crimpkontakte).
+- Vor dem Bestellen am Gehäuse messen: Die Kippschalter brauchen 6,2 mm Bohrung (M6×0,75), der
+  Drehschalter eine 10-mm-Bohrung, Poti 7 mm. Der DS 1 hat eine verstellbare Raste: Standard sind
+  alle 12 Stellungen frei, so lassen. Ist das Original-Schulterschalterloch kleiner oder der
+  Hebel zu kurz, passt ein anderer Hebelschalter; MS 500 hat einen 13-mm-Hebel.
+- Nicht enthalten: Arduino Nano und Funkmodul (vorhanden), Schulterschalter rechts (vorhanden),
+  Stickpotis (im Gehäuse), Akku, Schrumpfschlauch und die Befestigung H1–H2 (Schrauben und
+  Abstandshalter je nach Gehäuse).
 - Die Crimpkontakte brauchen eine Crimpzange für JST XH. Ohne Zange fertig konfektionierte XH-Kabel nehmen.
 - Die Nummern stehen in `reichelt.py`. Kommt in `design.py` ein Bauteil dazu oder fällt eines weg, bricht
   `make_fertigung.py` ab, bis `reichelt.py` wieder passt. Ein geänderter Wert muss dort von Hand
@@ -174,8 +193,10 @@ Reihenfolge von flach nach hoch, jeweils von der Oberseite stecken, unten löten
    R1/R2 und R3/R4 sind 10k, R5 ist 1k.
 4. Regler **U3 LF33ABV**: Metallfahne zur Oberkante der Platine (Seite mit der Doppellinie im Druck),
    Beschriftung zum Nano. Pin 1 (Eingang) ist das eckige Pad.
-5. Buchsenleisten für den Nano (2 × 1×15) und das Funkmodul (2×4): gerade ausrichten, zuerst nur je
-   einen Pin löten, prüfen, dann den Rest. Tipp: Nano bzw. Modul zum Ausrichten einstecken.
+5. Buchsenleisten für den Nano (2 × 1×15, von oben) und das Funkmodul (2×4, **von unten stecken, oben
+   löten**): gerade ausrichten, zuerst nur je einen Pin löten, prüfen, dann den Rest. Tipp: Nano bzw.
+   Modul zum Ausrichten einstecken. Die Buchse des Funkmoduls ist 8,5 mm hoch, das Modul hängt also
+   8,5 mm unter der Platine; Lötstellen darunter vorher kurz schneiden.
 6. XH-Stecker: liegende J3, J4, J6–J10 (Pin 1 = eckiges Pad, außen), stehende J2/J5 (Pin 1 = eckiges
    Pad, links oben bzw. rechts unten; Rastnase zur Kante) und die Schraubklemme J1 (Drahteinführung zur
    Unterkante).
@@ -188,7 +209,7 @@ Reihenfolge von flach nach hoch, jeweils von der Oberseite stecken, unten löten
    links): Am VIN-Pad des Nano-Steckplatzes (rechte Leiste, oben) liegt die Spannung minus ca. 0,4 V.
    Sonst ist noch nichts versorgt.
 2. Stromlos den **Nano** stecken, wieder einschalten: an `+` der Stecker ca. 5 V, am VCC-Pad der
-   nRF-Buchse (links oben) 3,3 V.
+   nRF-Buchse (von oben gesehen rechts oben, neben C8) 3,3 V.
 3. Stromlos das **Funkmodul** stecken. USB und Akku dürfen gleichzeitig angeschlossen sein, wenn der Nano
    eine Diode zwischen USB-5V und dem 5V-Pin hat (Original: ja; bei Klonen mit dem Multimeter im
    Diodentest prüfen).

@@ -2034,7 +2034,7 @@
 		(effects (font (size 1.8 1.8) (bold yes)) (justify left top))
 		(uuid "84ae37cd-5033-54d7-b99b-2b721e715bef")
 	)
-	(text "- Potis 5k..10k linear zwischen +5 V und GND (ratiometrisch zur ADC-Referenz AVCC = +5\n   V).\n- Pin-Reihenfolge wie Servokabel: 1 GND schwarz, 2 +5 V rot, 3 Schleifer weiss.\n- J8 Modellwahl: Drehschalter 6 Stellungen, Kette 5 x 1k zwischen den Kontakten am\n   Schalter, Kontakt 1 an GND, 6 an +5 V -> 0..5 V in 1-V-Stufen.\n- J9 Reserve-Poti S1 (roh uebertragen)."
+	(text "- Potis 5k..10k linear zwischen +5 V und GND (ratiometrisch zur ADC-Referenz AVCC = +5\n   V).\n- Pin-Reihenfolge wie Servokabel: 1 GND schwarz, 2 +5 V rot, 3 Schleifer weiss.\n- J8 Modellwahl: Drehschalter 1x12, Kette 11 x 1k zwischen den Kontakten am Schalter,\n   Kontakt 1 an GND, 12 an +5 V -> 0..5 V in Stufen von 0,45 V (Modell 0..11).\n- J9 Reserve-Poti S1 (roh uebertragen)."
 		(exclude_from_sim no)
 		(at 173.9795 65.56 0)
 		(effects (font (size 1.27 1.27)) (justify left top))
@@ -3342,7 +3342,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4, Modul zeigt nach oben"
+		(property "Description" "Steckplatz Funkmodul nRF24L01+PA+LNA (SMA): Buchsenleiste 2x4 auf der Unterseite, Modul unter der Platine, Antenne nach oben"
 			(at 44.45 137.16 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
@@ -3947,7 +3947,7 @@
 			(hide yes)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Description" "Stecker Drehschalter Modellwahl, JST XH 3-pol.: 1 = GND, 2 = +5 V, 3 = Schleifer; Widerstandskette 5 x 1k zwischen den Kontakten 1..6 sitzt am Schalter (0, 1, 2, 3, 4, 5 V)"
+		(property "Description" "Stecker Drehschalter Modellwahl, JST XH 3-pol.: 1 = GND, 2 = +5 V, 3 = Schleifer; Widerstandskette 11 x 1k zwischen den Kontakten 1..12 sitzt am Schalter (0 .. 5 V in Stufen von 0,45 V)"
 			(at 194.31 55.88 0)
 			(hide yes)
 			(effects (font (size 1.27 1.27)))

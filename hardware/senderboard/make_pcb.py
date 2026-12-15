@@ -63,13 +63,16 @@ BOARD_W = design.BOARD_RULES["width_mm"]      # 45
 BOARD_H = design.BOARD_RULES["height_mm"]     # 90
 
 # nRF-Buchse: Mitte der 2x4-Leiste wie in der Skizze 35,0 mm unter der Oberkante, waagerecht mittig.
-# Footprint um 90 Grad gedreht: Pad 1 links unten, Modul nach oben.
+# Rev B: Buchse auf der UNTERSEITE (das Modul passt oben nicht ins Gehaeuse), Modul unter der Platine,
+# Antenne weiter nach oben ueber die Oberkante. Footprint um 90 Grad gedreht und links/rechts gespiegelt
+# (FLIPPED): Pad 1 rechts unten (26.31, 36.27), Pads 7/8 links (18.69). Reihen wie bisher.
 NRF_CX, NRF_CY = BOARD_W / 2.0, 35.0
-NRF_X, NRF_Y = round(NRF_CX - 1.5 * P, 3), round(NRF_CY + P / 2, 3)    # Pad 1 = (18.69, 36.27)
+NRF_X, NRF_Y = round(NRF_CX - 1.5 * P, 3), round(NRF_CY + P / 2, 3)    # linke Spalte = (18.69, 36.27)
+FLIPPED = {"U2"}                       # Footprints auf der Unterseite (links/rechts um Pad 1 gespiegelt)
 
 
 def ncol(k):
-    """x der k-ten Spalte der nRF-Buchse (k = 1..4: Pads 1/2, 3/4, 5/6, 7/8)."""
+    """x der k-ten Spalte der nRF-Buchse von links (k = 1..4). Gespiegelt: Pads 7/8, 5/6, 3/4, 1/2."""
     return round(NRF_X + (k - 1) * P, 3)
 
 
@@ -94,7 +97,9 @@ def ngap(n):
 NANO_BODY = (NANO_X - 1.27, NANO_Y - 3.81, NANO_X + 16.51, NANO_Y + 39.37)
 # Modulumriss: Skizze (Leiste quer mittig) vereinigt mit der Lage wie bei RF_Module:nRF24L01_Breakout
 # (Leiste seitlich versetzt). Solange das echte Modul nicht nachgemessen ist, gilt die Vereinigung.
+# Gilt fuer die Unterseite (dort sitzt das Modul); oben darf unter diesem Umriss alles stehen.
 NRF_BODY = (NRF_X - 3.77, NRF_Y - 39.4, NRF_X + 13.35, NRF_Y + 2.81)
+NRF_SIDE = "B"
 # Zugang zur USB-Buchse an der Unterkante: hier keine hohen Bauteile (Stecker und Finger brauchen Platz)
 USB_ZONE = (NANO_X + 3.81 - 4.0, BOARD_H - 6.0, NANO_X + 11.43 + 4.0, BOARD_H)
 HOLES = {"H1": (3.5, 3.5), "H2": (BOARD_W - 3.5, 3.5)}   # unten links J10, unten rechts J1
@@ -117,19 +122,27 @@ LANE_L_T = {"D2": 12.4, "D4": 11.8, "D5": 11.2}                    # linke Kante
 GND_R2_X = 13.25                                                    # GND von R2 zum Nano-Pad 4 (Oberseite)
 LANE_R_T = {"A6": 31.7, "A4": 32.3, "A2": 32.9}                    # rechte Spur, Oberseite (Nano -> Stecker)
 LANE_R_B_D9 = 31.7                                                  # rechte Spur, Unterseite (D9 hoch zu J5)
-D3_X, D6_X = 17.0, 19.96              # Oberseite zwischen den Nano-Leisten hoch (D6 zwischen nRF-Pad 1 und 3)
+D3_X, D6_X = 16.6, 17.4               # Oberseite zwischen den Nano-Leisten hoch, links an der nRF-Buchse vorbei
+# SPI: Die gespiegelte Buchse hat die Pinfolge umgekehrt zur Nano-Pinfolge. Deshalb laufen die fuenf
+# Leitungen oben in der Reihenfolge der Nano-Pins hoch (SPI_DOWN, tieferer Pin = weiter rechts), wechseln
+# unter der Buchse in einem Kreuzungsfeld auf die Unterseite (je Signal eine Zeile SPI_ROW), und gehen
+# an der Zielspalte (SPI_UP) wieder nach oben zum Pad; CSN und MOSI (obere Reihe) durch die Luecken
+# zwischen den Pads der unteren Reihe.
+SPI_DOWN = {"CE": 24.9, "CSN": 25.8, "MOSI": 26.6, "MISO": 27.5, "SCK": 28.4}   # Lochabstand der Vias >= 0,5
+SPI_UP = {"MISO": 18.69, "MOSI": 19.96, "SCK": 21.23, "CSN": 22.5, "CE": 23.77}
+SPI_ROW = {"MISO": 38.4, "MOSI": 39.5, "SCK": 40.6, "CSN": 41.7, "CE": 42.8}
 D3_Y, D6_Y = 29.2, 30.1               # Querbaender ueber dem Nano (Unterseite) zur rechten Kante
 D3_XR, D6_XR = 43.4, 42.6             # rechte Kante runter zu J5 Pin 5 / Pin 6
 VIN_Y = 28.2                          # VIN quer ueber dem Nano (Unterseite), dann oben auf x 30,12 runter
 EDGE_R = BOARD_W - 0.9                # 44.1: VIN unten an der rechten Kante, +5 V oben
 EDGE_L = 1.5                          # +5 V an der linken Kante (oben)
 VIA_5V_L, VIA_5V_R = 1.7, 41.3        # Lagenwechsel des +5-V-Bandes links / rechts
-V5_JOG_Y, V5_JOG_X = 41.0, 30.0       # +5 V: unter den SCK-Vias nach rechts an der Buchse vorbei, dann hoch zum Band
+V5_JOG_Y, V5_JOG_X = 45.5, 30.0       # +5 V: unter dem SPI-Kreuzungsfeld nach rechts, an der Buchse vorbei hoch zum Band
 D10_X = 13.3                          # D10 links neben der Nano-Leiste runter zu R5
 
 PLACEMENT = {
     "U1": (NANO_X, NANO_Y, 0),
-    "U2": (NRF_X, NRF_Y, 90),
+    "U2": (ncol(4), NRF_Y, 90),           # Pad 1 rechts; wird auf die Unterseite gespiegelt (FLIPPED)
     # --- links ---
     "J2": (XH_L, Y_ECKE_L, 270),          # stehend, Pin 1 oben, Koerper zur Kante
     "R1": (11.6, 33.3, 180),              # Pad 1 (SA) rechts, Pad 2 (+5 V) links (hoch zum Band)
@@ -151,7 +164,7 @@ PLACEMENT = {
     "C5": (2.6, 20.5, 0),
     "C6": (9.08, 19.0, 0),
     "C7": (8.6, 25.5, 0),
-    "C8": (ncol(1), 27.8, 90),            # ueber VCC der Buchse (unter dem Modul, 5 mm hoch), Pad 2 (GND) oben
+    "C8": (ncol(4), 27.8, 90),            # ueber VCC der Buchse (Pad 2 rechts oben), Pad 2 (GND) oben
     # --- Einspeisung (unten rechts wie in der Skizze) ---
     "D1": (42.6, 76.4, 180),              # Kathode rechts (VIN), Anode links (an J1.1)
     "J1": (36.54, 84.0, 0),               # Kabel von unten, Pin 1 (+) links, Pin 2 (GND) rechts
@@ -262,6 +275,8 @@ def build_board():
         x, y, rot = PLACEMENT[ref]
         fp.SetPosition(V(x, y))
         fp.SetOrientationDegrees(rot)
+        if ref in FLIPPED:
+            fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)   # auf die Unterseite, um Pad 1 gespiegelt
         for pad in fp.Pads():
             net = padnet.get((ref, pad.GetNumber()))
             if net:
@@ -472,7 +487,7 @@ def rect_gap(a, b):
 def check_placement(board):
     probs = []
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
-    polys = {r: fp.GetCourtyard(pcbnew.F_CrtYd) for r, fp in fps.items()}
+    polys = {r: fp.GetCourtyard(pcbnew.B_CrtYd if r in FLIPPED else pcbnew.F_CrtYd) for r, fp in fps.items()}
     refs = sorted(polys)
     for i, a in enumerate(refs):
         for b in refs[i + 1:]:
@@ -488,8 +503,8 @@ def check_placement(board):
             continue
         r = bbox_mm(polys[ref])
         h = part_height(design.PARTS_BY_REF[ref]["footprint"])
-        for name, body in (("Nano", NANO_BODY), ("nRF-Modul", NRF_BODY)):
-            if ref in ("U1", "U2"):
+        for name, body, side in (("Nano", NANO_BODY, "F"), ("nRF-Modul", NRF_BODY, NRF_SIDE)):
+            if ref in ("U1", "U2") or (ref in FLIPPED) != (side == "B"):
                 continue
             inside = rect_gap(r, body) == 0.0
             if inside and h > 6.0:

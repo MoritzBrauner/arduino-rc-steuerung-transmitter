@@ -66,7 +66,7 @@ uint8_t readButton(uint8_t pin) {
   return digitalRead(pin) == LOW ? 1 : 0;
 }
 
-//Drehschalter: Kette 5 x 1k -> 0..5 V in 1-V-Stufen -> 0..5
+//Drehschalter 1x12: Kette 11 x 1k -> 0..5 V in 11 gleichen Stufen -> 0..11 (auf die naechste Stufe gerundet)
 uint8_t readModel() {
   uint16_t v = analogRead(pins::MODEL);
   uint8_t m = (uint8_t)((v * (uint32_t)(config::MODEL_COUNT - 1) + 511) / 1023);
