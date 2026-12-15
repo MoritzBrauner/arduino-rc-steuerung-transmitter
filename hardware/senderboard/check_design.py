@@ -4,9 +4,9 @@ Prueft design.py und senderboard.kicad_pcb gegen die Quellen (Aufruf mit dem KiC
 
     "C:/Users/braun/AppData/Local/Programs/KiCad/10.0/bin/python.exe" check_design.py
 
-  1. Quellen: include/config.h (Arduino-Pins), src/main.cpp (analogRead/digitalRead, RF24-Pins, kein
-     Pull-up an den Schaltern), Symbol MCU_Module:Arduino_Nano_v3.x (Pinnamen) und die Steckertabelle
-     in README.md werden geparst und mit design.py verglichen.
+  1. Quellen: include/config.h (Arduino-Pins), src/main.cpp (analogRead/digitalRead auch ueber
+     Hilfsfunktionen, RF24-Pins, INPUT_PULLUP an allen Schaltern), Symbol MCU_Module:Arduino_Nano_v3.x
+     (Pinnamen) und die Steckertabelle in README.md werden geparst und mit design.py verglichen.
   2. Tabelle config.h-Name <-> Arduino-Pin <-> Nano-Pad <-> Netz <-> Steckerpin (README und Platine).
   3. Platine: jedes Pad hat das Netz aus design.py; Pinbelegung gepolter Teile (LF33, Diode, Elkos,
      XH-Pin 1, Klemme), nRF-Pads wie RF_Module:nRF24L01_Breakout, Lage von Modul und Nano.
@@ -49,7 +49,10 @@ def fail(msg):
 # ---------------------------------------------------------------------------
 def parse_pins_h():
     txt = open(CONFIG_H, encoding="utf-8").read()
-    return dict(re.findall(r"constexpr\s+uint8_t\s+(\w+)\s*=\s*(A?\d+)\s*;", txt))
+    txt = re.sub(r"//[^\n]*", "", txt)
+    m = re.search(r"namespace\s+pins\s*\{(.*?)\}\s*//?\s*namespace pins|namespace\s+pins\s*\{(.*?)\n\s*\}", txt, re.S)
+    block = (m.group(1) or m.group(2)) if m else txt
+    return dict(re.findall(r"constexpr\s+uint8_t\s+(\w+)\s*=\s*(A?\d+)\s*;", block))
 
 
 def arduino_pin(name, value):
@@ -64,9 +67,28 @@ def arduino_pin(name, value):
 def parse_main_cpp():
     txt = open(MAIN_CPP, encoding="utf-8").read()
     txt = re.sub(r"//[^\n]*", "", txt)
+    analog = set(re.findall(r"analogRead\(\s*pins::(\w+)\s*\)", txt))
+    digital = set(re.findall(r"digitalRead\(\s*pins::(\w+)\s*\)", txt))
+    # Hilfsfunktionen (readSwitch3Analog(pin), readButton(pin), ...): Parameter, die im Rumpf mit
+    # analogRead/digitalRead gelesen werden, zaehlen fuer die pins::-Namen der Aufrufe
+    for m in re.finditer(r"\b\w+\s+(\w+)\s*\(([^)]*uint8_t[^)]*)\)\s*\{", txt):
+        name, params = m.group(1), m.group(2)
+        body = txt[m.end():txt.find("\n}", m.end())]
+        pnames = re.findall(r"uint8_t\s+(\w+)", params)
+        kinds = {}
+        for pn in pnames:
+            if re.search(r"analogRead\(\s*%s\s*\)" % pn, body):
+                kinds[pn] = analog
+            elif re.search(r"digitalRead\(\s*%s\s*\)" % pn, body):
+                kinds[pn] = digital
+        for call in re.finditer(r"\b%s\(\s*([^)]*)\)" % name, txt):
+            args = [a.strip() for a in call.group(1).split(",")]
+            for pn, a in zip(pnames, args):
+                if a.startswith("pins::") and pn in kinds:
+                    kinds[pn].add(a[len("pins::"):])
     return {
-        "analog": set(re.findall(r"analogRead\(\s*pins::(\w+)\s*\)", txt)),
-        "digital": set(re.findall(r"digitalRead\(\s*pins::(\w+)\s*\)", txt)),
+        "analog": analog,
+        "digital": digital,
         "pinmode": dict(re.findall(r"pinMode\(\s*pins::(\w+)\s*,\s*(\w+)\s*\)", txt)),
         "rf24": re.findall(r"RF24\s+\w+\(\s*pins::(\w+)\s*,\s*pins::(\w+)\s*\)", txt),
     }
@@ -130,16 +152,27 @@ def main():
              ", ".join("/".join(x) for x in cpp["rf24"])))
     if cpp["rf24"] != [("CE", "CSN")]:
         fail("RF24-Konstruktor in main.cpp nicht RF24(pins::CE, pins::CSN): %s" % cpp["rf24"])
+    if cpp["digital"] != set(design.PULLUP_INPUTS):
+        fail("digitalRead in main.cpp %s != design.PULLUP_INPUTS %s"
+             % (sorted(cpp["digital"]), sorted(design.PULLUP_INPUTS)))
     for sw in sorted(cpp["digital"]):
         mode = cpp["pinmode"].get(sw, "INPUT (Standard)")
-        if mode == "INPUT_PULLUP":
-            fail("%s wird mit INPUT_PULLUP gelesen, die Platine hat aber Pull-downs" % sw)
-        print("   %s: pinMode %s -> Pull-down auf der Platine noetig" % (sw, mode))
-    pulls = {net: ref for net, ref, _, _ in design.EXPECTED_PULLS}
-    for sw in sorted(cpp["digital"]):
+        if mode != "INPUT_PULLUP":
+            fail("%s: pinMode %s, die Platine hat keinen Widerstand -> INPUT_PULLUP noetig" % (sw, mode))
         net = padnet[("U1", str(design.PIN_MAP[sw][1]))]
-        if net not in pulls:
-            fail("%s (%s) hat keinen Pull-down" % (sw, net))
+        if any(r.startswith("R") for r, _ in design.NETS[net]):
+            fail("%s (%s): Widerstand im Netz, aber Schalter wird mit Pull-up gelesen" % (sw, net))
+    print("   digitalRead %s: pinMode INPUT_PULLUP, kein Widerstand auf der Platine OK" % ", ".join(sorted(cpp["digital"])))
+    for net, r5, rg in design.DIVIDERS:
+        pins_ = design.NETS[net]
+        ok = (r5, "1") in pins_ and (rg, "1") in pins_ and (r5, "2") in design.NETS["+5V"] and (rg, "2") in design.NETS["GND"]
+        if not ok:
+            fail("Teiler %s: %s nach +5V und %s nach GND erwartet" % (net, r5, rg))
+        if design.PARTS_BY_REF[r5]["value"] != design.PARTS_BY_REF[rg]["value"]:
+            fail("Teiler %s: %s und %s ungleich (Mitte waere nicht 2,5 V)" % (net, r5, rg))
+    print("   Teiler: %s" % "; ".join("%s = %s/%s" % d for d in design.DIVIDERS))
+    if cpp["pinmode"].get("LED_LINK") != "OUTPUT":
+        fail("LED_LINK nicht als OUTPUT gesetzt")
     # Nano-Pinnamen aus dem KiCad-Symbol
     node = make_sch.flatten("MCU_Module", "Arduino_Nano_v3.x")
     sym_pins = {int(pn["num"]): pn["name"] for pn in make_sch.sym_geometry(node)[0]}
@@ -173,7 +206,7 @@ def main():
         net = padnet.get(("U1", str(pad)), "-")
         readme_pins = ["%s.%d" % (r, n) for r, ps in readme.items() for n, v in ps.items() if v == apin]
         board_pins = sorted("%s.%s" % rp for rp in design.NETS.get(net, []) if rp[0][0] in "JU" and rp[0] != "U1")
-        if readme_pins != board_pins or board_pins != ["%s.%s" % target]:
+        if readme_pins != board_pins or target not in design.NETS.get(net, []):
             fail("%s: README %s, Platine %s, Ziel %s.%s" % ((name, readme_pins, board_pins) + target))
             ok = False
         print("   %-9s %-5s %-4s U1.%-3d %-15s %-8s %-8s %s" % (name, value, apin, pad, net, ",".join(readme_pins),
@@ -234,23 +267,31 @@ def main():
                                                                   "FEHLER", extra, src))
         if not ok:
             fail("%s Pad %s (%s) falsch" % (ref, num, func))
-    # Schalter: 1 = +5V (rot), 2 = Signal (weiss); Potis wie Servokabel: 1 = GND (schwarz), 2 = +5V (rot),
-    # 3 = Schleifer (weiss)
-    want_pins = {"J2": ("+5V",), "J5": ("+5V",)}
-    want_pins.update({ref: ("GND", "+5V") for ref in ("J3", "J4", "J6", "J7")})
-    for ref in ("J2", "J3", "J4", "J5", "J6", "J7"):
+    # Alle XH-Stecker: Pin 1 = GND (eckiges Pad), 3-polige und 6-polige: Pin 2 = +5 V.
+    # Liegende Stecker (Drehung 0/180): Pin 1 aussen an der Kante, Signal innen.
+    # Stehende 6-polige (Drehung 90/270): alle Pins an der Kante, Pin 1 oben (links) bzw. unten (rechts).
+    xh = sorted((r for r in fps if r.startswith("J") and r != "J1"), key=lambda r: int(r[1:]))
+    for ref in xh:
+        npins = len(list(fps[ref].Pads()))
+        want = ("GND",) if npins == 2 else ("GND", "+5V")
         p1 = pad(ref, "1")
         if p1.GetShape() not in (pcbnew.PAD_SHAPE_ROUNDRECT, pcbnew.PAD_SHAPE_RECTANGLE):
             fail("%s Pin 1 nicht eckig" % ref)
-        got = tuple(pad(ref, str(n)).GetNetname() for n in range(1, len(want_pins[ref]) + 1))
-        if got != want_pins[ref]:
-            fail("%s Pins %s statt %s" % (ref, "/".join(got), "/".join(want_pins[ref])))
-        # Pin 1 aussen an der Kante, Signal innen (zum Nano)
-        x1, xs = pos(ref, "1")[0], pos(ref, str(len(fps[ref].Pads())))[0]
-        if abs(x1 - M.BOARD_W / 2) < abs(xs - M.BOARD_W / 2):
-            fail("%s: Pin 1 liegt innen" % ref)
-    print("     XH-Stecker J2-J7: Pin 1 eckig und aussen, Signal innen; Schalter + S, Potis - + S "
-          "(Servo schwarz/rot/weiss) OK")
+        got = tuple(pad(ref, str(n)).GetNetname() for n in range(1, len(want) + 1))
+        if got != want:
+            fail("%s Pins %s statt %s" % (ref, "/".join(got), "/".join(want)))
+        rot = M.PLACEMENT[ref][2] % 360
+        x1, y1 = pos(ref, "1")
+        xn, yn = pos(ref, str(npins))
+        if rot in (0, 180):
+            if abs(x1 - M.BOARD_W / 2) < abs(xn - M.BOARD_W / 2):
+                fail("%s: Pin 1 liegt innen" % ref)
+        else:
+            left = x1 < M.BOARD_W / 2
+            if abs(x1 - xn) > 1e-3 or (left and y1 > yn) or (not left and y1 < yn):
+                fail("%s: stehender Stecker, Pin 1 muss %s liegen" % (ref, "oben" if left else "unten"))
+    print("     XH-Stecker %s: Pin 1 eckig = GND, Pin 2 = +5 V (3- und 6-polig); liegend Pin 1 aussen, "
+          "stehend Pin 1 oben (links) / unten (rechts) OK" % ", ".join(xh))
     nets = [pad("J1", n).GetNetname() for n in ("1", "2")]
     ok = nets == ["VBAT", "GND"] and pos("J1", "1")[0] < pos("J1", "2")[0]
     print("     J1 Schraubklemme: 1 (links) %s, 2 (rechts) %s -> %s" % (nets[0], nets[1], "OK" if ok else "FEHLER"))

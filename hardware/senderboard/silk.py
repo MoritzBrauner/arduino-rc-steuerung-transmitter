@@ -2,11 +2,15 @@
 """
 Bestueckungsdruck (Siebdruck oben) des Senderboards, wird von make_pcb.py aufgerufen.
 
-- Referenzen (R1, C1, ...) auf bzw. neben den Bauteilen, Schrift 1,0 mm
-- an jedem Stecker: Name mit Referenz und je Pin ein Zeichen (+ = +5 V, - = GND, S = Signal/Schleifer);
-  Pin 1 ist das eckige Pad und hat zusaetzlich die Markierung des Footprints
+- Referenzen (R1, C5, ...) auf bzw. neben den Bauteilen, Schrift 1,0 mm
+- an jedem Stecker: Name mit Referenz und je Pin ein Zeichen (+ = +5 V, - = GND, S = Signal/Schleifer,
+  bei den Eckensteckern A/B = 3-Stufen analog, 1/2 = 3-Stufen digital, T = Taster, K = Kippschalter;
+  LED: K = Kathode, A = Anode). Pin 1 ist das eckige Pad und hat zusaetzlich die Markierung des Footprints.
+  Liegende Stecker: Zeichen ueber der Pinreihe. Stehende Stecker (J2, J5): Zeichen neben jedem Pin,
+  Name darueber.
 - Akku-Klemme (Spannung, Plus), Richtung von Nano (USB) und Funkmodul, Titel und Datum
-check() meldet Texte, die Pads beruehren, sich ueberlappen oder dem Platinenrand zu nahe kommen (Ziel: keine).
+check() meldet Texte, die Pads beruehren (Abstand < 0,1 mm wie die Siebdruck-Regel des DRC), sich ueberlappen
+oder dem Platinenrand zu nahe kommen (Ziel: keine).
 """
 import pcbnew
 
@@ -15,25 +19,27 @@ TH = 0.15          # Strichstaerke
 
 # Zeichen je Pin
 PIN_CHARS = {
-    "J2": {1: "+", 2: "S"}, "J5": {1: "+", 2: "S"},
+    "J2": {1: "-", 2: "+", 3: "A", 4: "1", 5: "2", 6: "T"},
+    "J5": {1: "-", 2: "+", 3: "B", 4: "1", 5: "2", 6: "K"},
     "J3": {1: "-", 2: "+", 3: "S"}, "J4": {1: "-", 2: "+", 3: "S"},     # Potis wie Servokabel:
     "J6": {1: "-", 2: "+", 3: "S"}, "J7": {1: "-", 2: "+", 3: "S"},     # schwarz, rot, weiss
+    "J8": {1: "-", 2: "+", 3: "S"}, "J9": {1: "-", 2: "+", 3: "S"},
+    "J10": {1: "K", 2: "A"},
 }
-CONN_NAMES = {"J2": "J2 SCHALTER L", "J4": "J4 POTI LY", "J3": "J3 POTI LX",
-              "J5": "J5 SCHALTER R", "J7": "J7 POTI RY", "J6": "J6 POTI RX"}
+CONN_NAMES = {"J2": "J2 ECKE L", "J5": "J5 ECKE R",
+              "J4": "LY", "J3": "LX", "J8": "MW", "J9": "S1", "J10": "LED",
+              "J7": "RY", "J6": "RX"}     # liegende: kurz, in der Zeichenzeile neben S (Referenz im Bestueckungsplan)
 
 # Referenzen: feste Lage (x, y, Drehung). Bauteile ohne Eintrag: Referenz ausgeblendet.
 REF_POS = {
-    "R1": None, "R2": None, "D1": None,          # None = mittig auf dem Koerper
+    "D1": None,                                  # None = mittig auf dem Koerper
     "U3": (6.54, 9.2, 0),
     "C5": (3.6, 24.4, 0),
     "C6": (13.85, 19.0, 0),
     "C7": (14.45, 25.5, 0),
-    "C8": (12.6, 35.0, 0),
-    "C2": (4.4, 57.5, 0),
-    "C1": (4.4, 74.61, 0),
-    "C4": (40.6, 58.5, 0),
-    "C3": (40.6, 73.3, 0),
+    "C8": (21.3, 24.5, 0),
+    # R1-R4 (alle 10k, untereinander tauschbar) ohne Referenz: kein Platz neben den Eckensteckern
+    "R5": (11.4, 84.3, 0),
 }
 
 
@@ -91,17 +97,39 @@ def references(board, m):
 
 def connectors(board, m):
     for ref, chars in PIN_CHARS.items():
-        rot = m.PLACEMENT[ref][2]
-        _, y = m.pad_pos(board, ref, "1")
-        # Koerper reicht links (Drehung 0) 2,35 mm, rechts (Drehung 180) 3,4 mm ueber die Pinreihe nach oben
-        y_pins = y - (3.5 if rot == 0 else 4.5)
-        for num, ch in chars.items():
-            x, _ = m.pad_pos(board, ref, str(num))
-            add_text(board, m, ch, x, y_pins)
-        if rot == 0:
-            add_text(board, m, CONN_NAMES[ref], 0.6, y_pins - 1.8, justify="left")
+        rot = m.PLACEMENT[ref][2] % 360
+        x1, y1 = m.pad_pos(board, ref, "1")
+        left = x1 < m.BOARD_W / 2
+        if rot in (0, 180):
+            # Zeichen zwischen dem eigenen Koerper (Oberkante y-2,46 bzw. y-3,51) und dem Stecker darueber
+            y_pins = y1 - (3.2 if rot == 0 else 4.2)
+            for num, ch in chars.items():
+                x, _ = m.pad_pos(board, ref, str(num))
+                add_text(board, m, ch, x, y_pins)
+            # Name kurz in der Zeichenzeile, innen neben dem Signal-Pin (die Stecker stehen dicht untereinander);
+            # beim 2-poligen J10 aussen neben Pin 1 (innen sitzt R5)
+            # rechts: aussen neben Pin 1 (innen sitzt R3); links: innen neben S (aussen stoeren die Pin-1-Marken)
+            xs, _ = m.pad_pos(board, ref, str(len(chars)))
+            if not left:
+                add_text(board, m, CONN_NAMES[ref], m.BOARD_W - 0.6, y_pins, justify="right")
+            elif len(chars) == 2:
+                add_text(board, m, CONN_NAMES[ref], 0.6, y_pins - 2.2, justify="left")   # J10: innen sitzt R5
+            else:
+                add_text(board, m, CONN_NAMES[ref], xs + 1.2, y_pins, justify="left")
         else:
-            add_text(board, m, CONN_NAMES[ref], m.BOARD_W - 0.6, y_pins - 1.8, justify="right")
+            # stehend: Zeichen um 90 Grad gedreht neben der Pinreihe (zur Platinenmitte, zwischen Koerper und
+            # Teilerwiderstaenden ist nur 1,35 mm Platz), Name darueber
+            x_chars = x1 + 3.25 if left else x1 - 3.5
+            ys = []
+            for num, ch in chars.items():
+                _, y = m.pad_pos(board, ref, str(num))
+                add_text(board, m, ch, x_chars, y, rot=90)
+                ys.append(y)
+            y_name = min(ys) - 3.7
+            if left:
+                add_text(board, m, CONN_NAMES[ref], 0.6, y_name, justify="left")
+            else:
+                add_text(board, m, CONN_NAMES[ref], m.BOARD_W - 0.6, y_name, justify="right")
     # Akku-Klemme: Text senkrecht links neben D1/J1, Plus auf Hoehe der Pinreihe
     add_text(board, m, "J1 AKKU 6,5-12V", 32.7, 78.3, rot=90)
     add_text(board, m, "+", 32.7, 86.4)
@@ -113,10 +141,11 @@ def misc(board, m):
     add_text(board, m, "USB", x0, 86.0)
     add_poly(board, m, [(x0 - 0.8, 87.0), (x0 + 0.8, 87.0), (x0, 88.2)])
     add_text(board, m, "NANO", x0, 45.8)
-    # Funkmodul (unter dem Modul, beim Bestuecken sichtbar)
-    add_text(board, m, "nRF24 PA+LNA", x0, 30.0)
-    add_text(board, m, "Modul nach oben", x0, 28.0)
-    add_poly(board, m, [(x0 - 0.8, 26.4), (x0 + 0.8, 26.4), (x0, 25.2)])
+    # Funkmodul (unter dem Modul, beim Bestuecken sichtbar; rechts neben C8)
+    xm = 27.5
+    add_text(board, m, "nRF24 PA+LNA", xm, 30.0)
+    add_text(board, m, "Modul nach oben", xm, 28.0)
+    add_poly(board, m, [(xm - 0.8, 26.4), (xm + 0.8, 26.4), (xm, 25.2)])
     # Titel oben rechts
     xt = (32.3 + m.BOARD_W) / 2.0
     add_text(board, m, "Senderboard", xt, 11.0)
@@ -124,21 +153,28 @@ def misc(board, m):
     add_text(board, m, m.design.DATE, xt, 14.8)
 
 
-def check(board, m, margin=0.15):
+def check(board, m, margin=0.1):
     """Druck darf keine Pads beruehren, sich nicht ueberlappen und muss im Platinenumriss bleiben."""
     probs = []
     pads = []
     for fp in board.GetFootprints():
         for p in fp.Pads():
             pads.append((fp.GetReference() + "." + p.GetNumber(), p.GetBoundingBox()))
+    def glyph_box(t):
+        # Umriss der Schrift selbst (das Textfeld ist hoeher als die Zeichen, bei gedrehten Zeichen
+        # also breiter als noetig)
+        ps = pcbnew.SHAPE_POLY_SET()
+        t.TransformTextToPolySet(ps, 0, m.mm(0.01), pcbnew.ERROR_INSIDE)
+        return ps.BBox() if ps.OutlineCount() else t.GetBoundingBox()
+
     items = []
     for d in board.GetDrawings():
         if d.GetLayer() == pcbnew.F_SilkS and d.GetClass() == "PCB_TEXT":
-            items.append((d.GetText(), d.GetBoundingBox()))
+            items.append((d.GetText(), glyph_box(d)))
     for fp in board.GetFootprints():
         f = fp.Reference()
         if f.IsVisible() and f.GetLayer() == pcbnew.F_SilkS:
-            items.append(("Ref " + fp.GetReference(), f.GetBoundingBox()))
+            items.append(("Ref " + fp.GetReference(), glyph_box(f)))
     mg = m.mm(margin)
     for name, bb in items:
         x1, y1 = bb.GetLeft() - mg, bb.GetTop() - mg

@@ -40,6 +40,8 @@ FERT = os.path.join(HERE, "fertigung")
 GERBER = os.path.join(FERT, "gerber")
 RENDER = os.path.join(HERE, "render")
 KICAD_CLI = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe")
+if not os.path.exists(KICAD_CLI):
+    KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 OX, OY = 50.0, 40.0
 FIX_DATE = design.DATE
 
@@ -172,13 +174,15 @@ def bom():
         rows.append([len(parts), " ".join(p["ref"] for p in parts), val.replace("uF", " µF").replace("nF", " nF"),
                      desc, " / ".join(forms), order, reichelt_text(parts)])
     extra = [
-        ["2", "-", "JST XHP-2", "Kabelseite Schalter J2, J5: Gehaeuse XHP-2 + 2 Crimpkontakte SXH-001T-P0.6 "
-         "(oder fertig konfektionierte XH-Kabel); Pin 1 rot (+5 V), Pin 2 weiss (Signal)", "-",
-         "JST XHP-2 + SXH-001T-P0.6"],
-        ["4", "-", "JST XHP-3", "Kabelseite Potis J3, J4, J6, J7: Gehaeuse XHP-3 + 3 Crimpkontakte SXH-001T-P0.6; "
-         "Reihenfolge wie Servokabel: Pin 1 schwarz (GND), Pin 2 rot (+5 V), Pin 3 weiss (Schleifer)", "-",
-         "JST XHP-3 + SXH-001T-P0.6"],
-        ["3", "-", "Abstandshalter M3", "Befestigung H1-H3 (optional), mind. 5 mm hoch (Loetstellen unten)", "-",
+        ["2", "-", "JST XHP-6", "Kabelseite Gehaeuseecken J2, J5: Gehaeuse XHP-6 + 6 Crimpkontakte SXH-001T-P0.6 "
+         "(oder fertig konfektionierte XH-Kabel); 1 schwarz (GND), 2 rot (+5 V), 3 SA/SB, 4+5 SC/SD, 6 Schulter", "-",
+         "JST XHP-6 + SXH-001T-P0.6"],
+        ["6", "-", "JST XHP-3", "Kabelseite Potis J3, J4, J6, J7, Drehschalter J8, Reserve-Poti J9: Gehaeuse XHP-3 + "
+         "3 Crimpkontakte SXH-001T-P0.6; Reihenfolge wie Servokabel: Pin 1 schwarz (GND), Pin 2 rot (+5 V), "
+         "Pin 3 weiss (Schleifer)", "-", "JST XHP-3 + SXH-001T-P0.6"],
+        ["1", "-", "JST XHP-2", "Kabelseite LED J10: Gehaeuse XHP-2 + 2 Crimpkontakte; Pin 1 Kathode (GND), "
+         "Pin 2 Anode", "-", "JST XHP-2 + SXH-001T-P0.6"],
+        ["2", "-", "Abstandshalter M3", "Befestigung H1-H2 (optional), mind. 5 mm hoch (Loetstellen unten)", "-",
          "M3-Abstandsbolzen + Schrauben, Kopf max. 6 mm (oder Nylon)"],
     ]
     with open(out, "w", encoding="utf-8-sig", newline="") as fh:
@@ -188,7 +192,7 @@ def bom():
         for i, r in enumerate(rows, 1):
             w.writerow([i] + r)
         for r in extra:
-            art = {"JST XHP-2": "JST XH2P BU", "JST XHP-3": "JST XH3P BU"}.get(r[2])
+            art = {"JST XHP-2": "JST XH2P BU", "JST XHP-3": "JST XH3P BU", "JST XHP-6": "JST XH6P BU"}.get(r[2])
             w.writerow(["+"] + r + ["%sx %s + Kontakte JST XH1 CKS" % (r[0], art) if art else "-"])
     # Gegenprobe: jede Referenz genau einmal
     seen = []

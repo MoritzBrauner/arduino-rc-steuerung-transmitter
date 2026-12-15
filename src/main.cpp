@@ -4,48 +4,86 @@
 #include <RF24.h>
 #include "config.h"
 
-namespace pins = config::pins; 
-namespace sticks = config::thresholds::sticks; 
+namespace pins = config::pins;
+namespace sticks = config::thresholds::sticks;
 
 #define DEBUG false //Debug Variable for Logging
 
-//Radio - Pins NRF24 
+//Radio - Pins NRF24
 RF24 radio(pins::CE, pins::CSN); // CE, CSN
 
-//Adresse 
-const byte address[6] = "00100";
-
-//Data Package 
+//Data Package: Rohwerte aller Eingaenge plus gewaehltes Modell. Der Empfaenger entscheidet,
+//was ein Schalter bedeutet. Muss im Empfaenger identisch definiert sein (max. 32 Byte).
 struct Data_Package {
-  uint16_t lx;
-  uint16_t ly;
-  uint8_t  lz;
+  uint8_t  model;   // 0..5, Stellung des Drehschalters
 
+  uint16_t lx;      // Sticks 0..1023 (kalibriert, siehe config.h)
+  uint16_t ly;
   uint16_t rx;
   uint16_t ry;
-  uint8_t  rz;
+  uint16_t s1;      // Reserve-Poti roh 0..1023
+
+  uint8_t  sa;      // 3-Stufen-Schalter: 0, 1 (Mitte), 2
+  uint8_t  sb;
+  uint8_t  sc;
+  uint8_t  sd;
+
+  uint8_t  lz;      // Schulter links (Taster): 1 = gedrueckt
+  uint8_t  rz;      // Schulter rechts: 1 = eingeschaltet
 };
 //Datenpacket als "data" festlegen
 Data_Package data;
 
-//Helper Function to Constrain input between upper and lower limit 
+uint8_t currentModel = 0xFF;   // erzwingt openWritingPipe beim ersten Durchlauf
+
+//Helper Function to Constrain input between upper and lower limit
 //(ignore any inputs that are strange)
-void normalizeInput(uint16_t &input, const Stick_axis &limits) { 
+void normalizeInput(uint16_t &input, const Stick_axis &limits) {
   input = constrain(input, limits.lower, limits.upper);
 }
 
 void mapFrom0To1024(uint16_t &input, const Stick_axis &limits) {
-  input = map(input, limits.lower, limits.upper, 0, 1023); 
+  input = map(input, limits.lower, limits.upper, 0, 1023);
+}
+
+//3-Stufen-Schalter analog: 0 V / 2,5 V / 5 V -> 0 / 1 / 2
+uint8_t readSwitch3Analog(uint8_t pin) {
+  uint16_t v = analogRead(pin);
+  if (v < config::thresholds::switchLow) return 0;
+  if (v > config::thresholds::switchHigh) return 2;
+  return 1;
+}
+
+//3-Stufen-Schalter digital (EIN-AUS-EIN gegen GND, Pull-up): Kontakt 1 -> 0, keiner -> 1, Kontakt 2 -> 2
+uint8_t readSwitch3Digital(uint8_t pin1, uint8_t pin2) {
+  if (digitalRead(pin1) == LOW) return 0;
+  if (digitalRead(pin2) == LOW) return 2;
+  return 1;
+}
+
+//Taster/Schalter gegen GND: gedrueckt = 1
+uint8_t readButton(uint8_t pin) {
+  return digitalRead(pin) == LOW ? 1 : 0;
+}
+
+//Drehschalter: Kette 5 x 1k -> 0..5 V in 1-V-Stufen -> 0..5
+uint8_t readModel() {
+  uint16_t v = analogRead(pins::MODEL);
+  uint8_t m = (uint8_t)((v * (uint32_t)(config::MODEL_COUNT - 1) + 511) / 1023);
+  return m < config::MODEL_COUNT ? m : config::MODEL_COUNT - 1;
 }
 
 //Debug Logging
-void debugAnalogInputs(const String msg) {
+void debugInputs(const String msg) {
    Serial.print(
-    msg + ":  lx: " + data.lx +
+    msg + ":  m: " + data.model +
+    "   lx: " + data.lx +
     "   ly: " + data.ly +
-    "   lz: " + data.lz +
     "   rx: " + data.rx +
     "   ry: " + data.ry +
+    "   s1: " + data.s1 +
+    "   sa/sb/sc/sd: " + data.sa + data.sb + data.sc + data.sd +
+    "   lz: " + data.lz +
     "   rz: " + data.rz +
     "   |   "
   );
@@ -60,12 +98,20 @@ void setup() {
   Serial.println("Program: RC-Transmitter");
   Serial.println("Setup - Start");
 
-  //Radio Starten 
+  pinMode(pins::SWITCH_SC1, INPUT_PULLUP);
+  pinMode(pins::SWITCH_SC2, INPUT_PULLUP);
+  pinMode(pins::SWITCH_L, INPUT_PULLUP);
+  pinMode(pins::SWITCH_SD1, INPUT_PULLUP);
+  pinMode(pins::SWITCH_SD2, INPUT_PULLUP);
+  pinMode(pins::SWITCH_R, INPUT_PULLUP);
+  pinMode(pins::LED_LINK, OUTPUT);
+  digitalWrite(pins::LED_LINK, LOW);
+
+  //Radio Starten
   bool init_status = radio.begin();
   Serial.print("Radio Initialization: ");
   Serial.println(init_status ? "Success" : "Failed");
 
-  radio.openWritingPipe(address);
   radio.setPALevel(RF24_PA_MAX);
   radio.stopListening();
 
@@ -74,34 +120,49 @@ void setup() {
 
 //---------------------------------------------------------------------
 //LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP LOOP
-//--------------------------------------------------------------------- 
+//---------------------------------------------------------------------
 void loop() {
-  //Pins Auslesen 
+  //Modellwahl: bei Wechsel die Schreibadresse umstellen
+  data.model = readModel();
+  if (data.model != currentModel) {
+    currentModel = data.model;
+    radio.openWritingPipe(config::ADDRESSES[currentModel]);
+    if (DEBUG) {
+      Serial.print("Modell ");
+      Serial.println(currentModel);
+    }
+  }
+
+  //Pins Auslesen
   data.lx = analogRead(pins::POTI_LX);
   data.ly = analogRead(pins::POTI_LY);
-  data.lz = digitalRead(pins::SWITCH_L);
   data.rx = analogRead(pins::POTI_RX);
   data.ry = analogRead(pins::POTI_RY);
-  data.rz = digitalRead(pins::SWITCH_R);
+  data.s1 = analogRead(pins::POTI_S1);
+  data.sa = readSwitch3Analog(pins::SWITCH_SA);
+  data.sb = readSwitch3Analog(pins::SWITCH_SB);
+  data.sc = readSwitch3Digital(pins::SWITCH_SC1, pins::SWITCH_SC2);
+  data.sd = readSwitch3Digital(pins::SWITCH_SD1, pins::SWITCH_SD2);
+  data.lz = readButton(pins::SWITCH_L);
+  data.rz = readButton(pins::SWITCH_R);
 
-  if (DEBUG) debugAnalogInputs("Raw Input"); 
+  if (DEBUG) debugInputs("Raw Input");
 
-  normalizeInput(data.lx, sticks::left.x); 
-  normalizeInput(data.ly, sticks::left.y); 
-  normalizeInput(data.rx, sticks::right.x); 
+  normalizeInput(data.lx, sticks::left.x);
+  normalizeInput(data.ly, sticks::left.y);
+  normalizeInput(data.rx, sticks::right.x);
   normalizeInput(data.ry, sticks::right.y);
-  
-  if (DEBUG) debugAnalogInputs("Normalized Input");
 
-  mapFrom0To1024(data.lx, sticks::left.x); 
+  mapFrom0To1024(data.lx, sticks::left.x);
   mapFrom0To1024(data.ly, sticks::left.y);
-  mapFrom0To1024(data.rx, sticks::right.x); 
-  mapFrom0To1024(data.ry, sticks::right.y); 
+  mapFrom0To1024(data.rx, sticks::right.x);
+  mapFrom0To1024(data.ry, sticks::right.y);
 
   if (DEBUG) {
-    debugAnalogInputs("Mapped Input");
+    debugInputs("Mapped Input");
     Serial.println();
   }
-  //Daten senden 
-  radio.write(&data, sizeof(Data_Package));
+  //Daten senden; LED an, solange der Empfaenger bestaetigt
+  bool ok = radio.write(&data, sizeof(Data_Package));
+  digitalWrite(pins::LED_LINK, ok ? HIGH : LOW);
 }

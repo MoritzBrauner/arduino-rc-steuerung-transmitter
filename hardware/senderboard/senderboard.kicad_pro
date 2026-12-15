@@ -424,6 +424,66 @@
       {
         "netclass": "Versorgung",
         "pattern": "+3V3_RF"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A0_POTI_S1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A1_MODELL"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A2_POTI_RX"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A3_POTI_LX"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A5_POTI_LY"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A6_SCHALTER_SB"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "A7_SCHALTER_SA"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D10_LED"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D2_SC1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D3_SD2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D4_SC2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D5_SW_L"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D6_SW_R"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D9_SD1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "LED_A"
       }
     ]
   },

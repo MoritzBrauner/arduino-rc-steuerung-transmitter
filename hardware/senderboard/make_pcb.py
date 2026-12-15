@@ -9,16 +9,23 @@ Aufruf mit dem KiCad-Python:
 Koordinaten: Platinenkoordinaten in mm, Ursprung = linke obere Ecke, x nach rechts, y nach unten
 (wie im KiCad-Editor, Platine liegt bei (OX, OY) auf dem Blatt). Rotation in Grad gegen den Uhrzeigersinn.
 
-Aufbau (Draufsicht, wie hardware/PCB_Skizze.png):
+Aufbau (Draufsicht, wie hardware/PCB_Skizze.png), Rev B:
   - 45 x 90 mm. nRF-Buchse fest an der Stelle aus der Skizze (Mitte 22,5 / 35,0 mm von links oben);
     das Modul steht nach oben, SMA und Modulende ragen ueber die Oberkante.
   - Arduino Nano senkrecht darunter, USB an der Unterkante.
-  - Links: 3,3-V-Regler fuer das Funkmodul (oben), Schalter links J2, Poti LY J4, Poti LX J3.
-    Rechts: Schalter rechts J5, Poti RY J7, Poti RX J6, unten die Akku-Klemme J1 mit Verpolschutz D1.
-    Reihenfolge Y ueber X folgt der Pinfolge am Nano (A5..A0 von oben): so kreuzt sich nichts.
-  - Oberseite: SPI im Kanal unter dem Nano, rechte Signale, 3,3 V RF, +5 V an beiden Kanten.
-    Unterseite: linke Signale (unter dem Nano hindurch), +5 V vom Nano zu beiden Seiten, VIN an der
-    rechten Kante hoch, ein Stueck SCK.
+  - Links von oben: 3,3-V-Regler, Eckenstecker J2 (stehend), Teiler R1/R2, Poti LY J4, Poti LX J3,
+    Modellwahl J8, Reserve-Poti J9, LED J10 (unten links, R5 daneben).
+    Rechts von oben: Eckenstecker J5 (stehend), Teiler R3/R4, Poti RY J7, Poti RX J6, unten die
+    Akku-Klemme J1 mit Verpolschutz D1.
+  - Der Nano ist fast voll belegt, die Luecken der linken Leiste sind als Durchgang weg. Deshalb:
+    Unterseite: alle Signale der rechten Leiste, die nach links muessen (+5 V, A7, A5, A3, A1, A0),
+      laufen unter dem Nano nach links (x 16,4 .. 19,4 senkrecht), um die Nano-Oberkante herum
+      (Querbaender y 31,5 .. 44,4) in die linke Kantenspur (x 10,6 .. 12,4) zu den Steckern.
+      Ausserdem D9 (durch die Luecke AREF/A0 der rechten Leiste) und die Querbaender von D3/D6
+      oberhalb des Nano zur rechten Kante, VIN an der rechten Kante hoch, ein Stueck SCK.
+    Oberseite: SPI im Kanal unter dem Nano, D3/D6 zwischen den Leisten hoch, +5 V an beiden Kanten,
+      rechte Poti-Signale (x 31,7 .. 32,9), linke Digitalsignale (x 11,8 .. 13,0), 3,3 V RF.
+    Reihenfolge der Spuren ist durch Kreuzungsfreiheit festgelegt (siehe entwurf_rev_b.md).
     Beide Lagen sonst Masseflaeche.
 """
 import json
@@ -35,11 +42,15 @@ sys.path.insert(0, HERE)
 import design  # noqa: E402
 
 KICAD_SHARE = os.path.normpath(os.path.join(os.path.dirname(sys.executable), "..", "share", "kicad"))
+if not os.path.isdir(KICAD_SHARE):
+    KICAD_SHARE = "/Applications/KiCad/KiCad.app/Contents/SharedSupport"
 FP_DIR = os.path.join(KICAD_SHARE, "footprints")
 LOCAL_FP = os.path.join(HERE, "senderboard.pretty")
 PCB_FILE = os.path.join(HERE, "senderboard.kicad_pcb")
 KICAD_CLI = os.path.join(os.path.dirname(sys.executable), "kicad-cli.exe")
-WORK = os.path.join(os.environ.get("TEMP", HERE), "senderboard_pcb")
+if not os.path.exists(KICAD_CLI):
+    KICAD_CLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+WORK = os.path.join(os.environ.get("TEMP", os.environ.get("TMPDIR", HERE)), "senderboard_pcb")
 
 OX, OY = 50.0, 40.0           # Lage der Platine auf dem Blatt (nur kosmetisch)
 EDGE_W = 0.1
@@ -86,51 +97,70 @@ NANO_BODY = (NANO_X - 1.27, NANO_Y - 3.81, NANO_X + 16.51, NANO_Y + 39.37)
 NRF_BODY = (NRF_X - 3.77, NRF_Y - 39.4, NRF_X + 13.35, NRF_Y + 2.81)
 # Zugang zur USB-Buchse an der Unterkante: hier keine hohen Bauteile (Stecker und Finger brauchen Platz)
 USB_ZONE = (NANO_X + 3.81 - 4.0, BOARD_H - 6.0, NANO_X + 11.43 + 4.0, BOARD_H)
-HOLES = {"H1": (3.5, 3.5), "H2": (BOARD_W - 3.5, 3.5), "H3": (3.5, BOARD_H - 3.5)}   # unten rechts: J1
+HOLES = {"H1": (3.5, 3.5), "H2": (BOARD_W - 3.5, 3.5)}   # unten links J10, unten rechts J1
 HOLE_KEEPOUT_R = 3.2          # Kupfer- und Bauteilfreiheit um M3 (Schraubenkopf 5,5 mm)
 
 # ---------------------------------------------------------------------------
 # PLACEMENT: ref -> (x, y, rot). Ursprung der Bibliotheks-Footprints = Pad 1.
 # ---------------------------------------------------------------------------
-XH_L, XH_R = 4.2, BOARD_W - 4.2       # Pin 1 der XH-Stecker (aussen), Signal innen
-Y_SW, Y_POTI_Y, Y_POTI_X = 36.0, 52.0, nano_y(22)   # Schalter, Y-Poti, X-Poti (68.13 = Hoehe A3)
-LANE_SWL, LANE_LY, LANE_LX = 11.6, 10.85, 9.2       # Unterseite links: senkrechte Spuren
-LANE_SWR, LANE_RY = 33.0, XH_R - 5.0                # Oberseite rechts (33.0 / 35.8)
-EDGE_R = BOARD_W - 0.9                              # 44.1: VIN an der rechten Kante (unten)
-SPINE_5V_R = 42.9                                   # +5 V rechts (oben): Schalter Pin 1, Potis Pin 2
+XH_L, XH_R = 4.2, BOARD_W - 4.2       # Pin 1 der liegenden XH-Stecker (aussen), Signal innen; Pinreihe der stehenden
+Y_ECKE_L, Y_ECKE_R = 33.5, 46.0       # Pin 1 von J2 (oben) und J5 (unten); Pins 33,5 .. 46,0
+Y_LY, Y_LX, Y_MODELL, Y_S1, Y_LED = 53.5, 61.0, 68.5, 76.0, 86.0   # linke liegende Stecker
+Y_RY, Y_RX = 53.8, 62.0                                             # rechte liegende Stecker (tiefer als links: Platz fuer den Druck)
+
+# Unterseite unter dem Nano: senkrechte Spuren (x) und Querbaender ueber dem Nano (y), rechte Leiste -> links.
+# Flacher Nano-Pin = weiter rechts = hoeheres Band = weiter links in der Kantenspur = oberer Stecker.
+UNDER_X = {"+5V": 19.5, "A7": 18.8, "A5": 18.2, "A3": 17.6, "A1": 17.0, "A0": 16.4}
+BAND_Y = {"+5V": 31.5, "A7": 41.2, "A5": 42.0, "A3": 42.8, "A1": 43.6, "A0": 44.4}
+LANE_L_B = {"A5": 10.6, "A3": 11.2, "A1": 11.8, "A0": 12.4}        # linke Kantenspur, Unterseite (zu Pin 3)
+LANE_L_T = {"D2": 12.4, "D4": 11.8, "D5": 11.2}                    # linke Kantenspur, Oberseite (J2 -> Nano)
+GND_R2_X = 13.25                                                    # GND von R2 zum Nano-Pad 4 (Oberseite)
+LANE_R_T = {"A6": 31.7, "A4": 32.3, "A2": 32.9}                    # rechte Spur, Oberseite (Nano -> Stecker)
+LANE_R_B_D9 = 31.7                                                  # rechte Spur, Unterseite (D9 hoch zu J5)
+D3_X, D6_X = 17.0, 19.96              # Oberseite zwischen den Nano-Leisten hoch (D6 zwischen nRF-Pad 1 und 3)
+D3_Y, D6_Y = 29.2, 30.1               # Querbaender ueber dem Nano (Unterseite) zur rechten Kante
+D3_XR, D6_XR = 43.4, 42.6             # rechte Kante runter zu J5 Pin 5 / Pin 6
+VIN_Y = 28.2                          # VIN quer ueber dem Nano (Unterseite), dann oben auf x 30,12 runter
+EDGE_R = BOARD_W - 0.9                # 44.1: VIN unten an der rechten Kante, +5 V oben
+EDGE_L = 1.5                          # +5 V an der linken Kante (oben)
+VIA_5V_L, VIA_5V_R = 1.7, 41.3        # Lagenwechsel des +5-V-Bandes links / rechts
+V5_JOG_Y, V5_JOG_X = 41.0, 30.0       # +5 V: unter den SCK-Vias nach rechts an der Buchse vorbei, dann hoch zum Band
+D10_X = 13.3                          # D10 links neben der Nano-Leiste runter zu R5
 
 PLACEMENT = {
     "U1": (NANO_X, NANO_Y, 0),
     "U2": (NRF_X, NRF_Y, 90),
     # --- links ---
-    "J2": (XH_L, Y_SW, 0),
-    "J4": (XH_L, Y_POTI_Y, 0),
-    "J3": (XH_L, Y_POTI_X, 0),
-    "R1": (LANE_SWL, 41.5, 180),          # Pad 1 auf der Signalspur, Pad 2 (GND) aussen
-    "C2": (LANE_LX, 57.5, 180),           # unter J4: Pad 1 = Schleifer, Pad 2 = GND
-    "C1": (LANE_LX, ngap(11) + 0.13, 180),  # unter J3, auf der LX-Spur (74.6)
+    "J2": (XH_L, Y_ECKE_L, 270),          # stehend, Pin 1 oben, Koerper zur Kante
+    "R1": (11.6, 33.3, 180),              # Pad 1 (SA) rechts, Pad 2 (+5 V) links (hoch zum Band)
+    "R2": (11.6, 36.5, 180),              # Pad 1 (SA) rechts, Pad 2 (GND) links (Bahn zu Nano-Pad 4)
+    "J4": (XH_L, Y_LY, 0),
+    "J3": (XH_L, Y_LX, 0),
+    "J8": (XH_L, Y_MODELL, 0),
+    "J9": (XH_L, Y_S1, 0),
+    "J10": (XH_L, Y_LED, 0),
+    "R5": (11.4, 81.6, 180),              # Pad 1 (D10) rechts, Pad 2 (LED) links
     # --- rechts ---
-    "J5": (XH_R, Y_SW, 180),
-    "J7": (XH_R, Y_POTI_Y, 180),
-    "J6": (XH_R, Y_POTI_X, 180),
-    "R2": (LANE_SWR, 41.5, 0),
-    "C4": (LANE_RY, 58.5, 0),
-    "C3": (LANE_RY, 73.3, 0),
+    "J5": (XH_R, Y_ECKE_R, 90),           # stehend, Pin 1 unten, Koerper zur Kante
+    "R4": (33.5, 42.5, 270),              # unter der SB-Bahn, stehend: Pad 1 (SB) oben, Pad 2 (GND) unten
+    "R3": (33.5, 47.7, 0),                # darunter liegend: Pad 1 (SB) links, Pad 2 (+5 V) rechts (zur Kante)
+    "J7": (XH_R, Y_RY, 180),
+    "J6": (XH_R, Y_RX, 180),
     # --- 3,3 V fuer das Funkmodul (oben links) ---
     "U3": (4.0, 14.0, 0),                 # LF33 TO-220 stehend: 1 IN, 2 GND, 3 OUT; Fahne zur Oberkante
     "C5": (2.6, 20.5, 0),
     "C6": (9.08, 19.0, 0),
     "C7": (8.6, 25.5, 0),
-    "C8": (15.2, NROW_HI, 270),           # direkt neben VCC/GND der Buchse (unter dem Modul, 5 mm hoch)
+    "C8": (ncol(1), 27.8, 90),            # ueber VCC der Buchse (unter dem Modul, 5 mm hoch), Pad 2 (GND) oben
     # --- Einspeisung (unten rechts wie in der Skizze) ---
     "D1": (42.6, 76.4, 180),              # Kathode rechts (VIN), Anode links (an J1.1)
     "J1": (36.54, 84.0, 0),               # Kabel von unten, Pin 1 (+) links, Pin 2 (GND) rechts
     # --- Befestigung ---
-    "H1": HOLES["H1"] + (0,), "H2": HOLES["H2"] + (0,), "H3": HOLES["H3"] + (0,),
+    "H1": HOLES["H1"] + (0,), "H2": HOLES["H2"] + (0,),
 }
 
 # Bauhoehen (mm) fuer die Hoehenpruefungen
-HEIGHT = {"Resistor_THT": 2.5, "C_Rect": 5.0, "CP_Radial_D5": 11.0, "CP_Radial_D6": 11.0, "TO-220": 19.0,
+HEIGHT = {"P2.54mm_Vertical": 9.0, "Resistor_THT": 2.5, "C_Rect": 5.0, "CP_Radial_D5": 11.0, "CP_Radial_D6": 11.0, "TO-220": 19.0,
           "D_DO-41": 2.7, "JST_XH": 9.8, "TerminalBlock": 10.0, "MountingHole": 0.0, "Arduino_Nano": 8.5,
           "nRF24L01": 8.5}
 

@@ -1,10 +1,12 @@
-# Senderboard MTX-47 – Rev A
+# Senderboard MTX-47 – Rev B
 
 Trägerplatine für den umgebauten HPI MTX-47: Arduino Nano und Funkmodul nRF24L01+PA+LNA werden
-gesteckt, die vier Potis der Sticks, die beiden Schalter und der Akku werden mit Kabeln angesteckt.
+gesteckt, Potis, Schalter und Akku werden mit Kabeln angesteckt. Rev B macht den Sender zum
+Universalsender für mehrere Modelle: je ein Stecker pro Gehäuseecke (3-Stufen-Schalter und
+Schulterschalter), Drehschalter für die Modellwahl, Reserve-Poti und optional eine Link-LED.
 Grundlage sind die Skizze [`hardware/PCB_Skizze.png`](../PCB_Skizze.png) /
-[`hardware/Skizze_PCB.FCStd`](../Skizze_PCB.FCStd) und die Pinbelegung aus
-[`include/config.h`](../../include/config.h). Am Code muss nichts geändert werden.
+[`hardware/Skizze_PCB.FCStd`](../Skizze_PCB.FCStd), der Entwurf [`entwurf_rev_b.md`](entwurf_rev_b.md)
+und die Pinbelegung aus [`include/config.h`](../../include/config.h).
 
 ![Bestückungsplan](render/bestueckungsplan.png)
 
@@ -21,49 +23,88 @@ Grundlage sind die Skizze [`hardware/PCB_Skizze.png`](../PCB_Skizze.png) /
   wenig Strom. C5–C8 puffern, C7/C8 sitzen direkt an der Buchse.
 - **J1 AKKU** unten rechts (wie „V in" in der Skizze): Schraubklemme, dahinter **D1** als Verpolschutz
   zum VIN-Pin des Nano. Der Regler auf dem Nano macht daraus +5 V.
-- **Stecker (JST XH)**: links Schalter L, Poti LY, Poti LX; rechts Schalter R, Poti RY, Poti RX.
-  Pin 1 (eckiges Pad) liegt außen an der Kante, das Signal innen. Potis wie ein Servokabel von außen nach
-  innen `-` `+` `S` (schwarz, rot, weiß), Schalter `+` `S` (rot, weiß). Im Druck stehen Name und je Pin
-  `+` (+5 V), `-` (GND) und `S` (Signal bzw. Schleifer).
-- **R1/R2** 10k: Pull-down für die Schalter (offen = LOW, geschlossen = HIGH).
-  **C1–C4** 100 nF: glätten die Poti-Schleifer.
-- **H1–H3**: Befestigungslöcher M3, optional (unten rechts sitzt J1).
+- **J2 / J5 Eckenstecker** (JST XH 6-polig, stehend an der linken bzw. rechten Kante): alles, was in
+  einer oberen Gehäuseecke sitzt, kommt über einen Kabelbaum an einen Stecker: ein analoger
+  3-Stufen-Schalter (SA links, SB rechts), ein digitaler 3-Stufen-Schalter (SC links, SD rechts) und
+  der Schulterschalter (links gefedert, rechts rastend).
+- **Potis (JST XH 3-polig, liegend)**: links LY, LX, darunter **J8 MODELL** (Drehschalter) und
+  **J9 POTI S1** (Reserve); rechts RY, RX. Pin 1 (eckiges Pad) liegt außen an der Kante, das Signal innen,
+  Reihenfolge wie ein Servokabel `-` `+` `S` (schwarz, rot, weiß).
+- **J10 LED** unten links (optional): Link-LED, leuchtet solange der Empfänger die Pakete bestätigt.
+  **R5** 1k ist der Vorwiderstand.
+- **R1/R2, R3/R4** 10k: Spannungsteiler am Mittelkontakt der analogen 3-Stufen-Schalter SA/SB. Der
+  Schalter legt den Mittelkontakt auf `+` oder `-`, in der Mittelstellung liefert der Teiler 2,5 V.
+- Alle digitalen Schalter schalten gegen GND, der Nano liest mit internem Pull-up. Keine Widerstände
+  dafür auf der Platine.
+- **H1, H2**: Befestigungslöcher M3 oben, optional (unten sitzen J10 und J1).
 
 ## Stecker
 
 | Ref | Name | Typ | Belegung |
 |---|---|---|---|
 | J1 | AKKU | Schraubklemme 2-pol., RM 5,08 | 1 VBAT (Plus, 6,5–12 V) · 2 GND |
-| J2 | SCHALTER L | JST XH 2-pol. | 1 +5V · 2 A2 (SWITCH_L) |
-| J3 | POTI LX | JST XH 3-pol. | 1 GND · 2 +5V · 3 A0 (POTI_LX) |
-| J4 | POTI LY | JST XH 3-pol. | 1 GND · 2 +5V · 3 A1 (POTI_LY) |
-| J5 | SCHALTER R | JST XH 2-pol. | 1 +5V · 2 A5 (SWITCH_R) |
-| J6 | POTI RX | JST XH 3-pol. | 1 GND · 2 +5V · 3 A3 (POTI_RX) |
+| J2 | ECKE L | JST XH 6-pol., stehend, Pin 1 oben | 1 GND · 2 +5V · 3 A7 (SA) · 4 D2 (SC1) · 5 D4 (SC2) · 6 D5 (Taster) |
+| J3 | POTI LX | JST XH 3-pol. | 1 GND · 2 +5V · 3 A3 (POTI_LX) |
+| J4 | POTI LY | JST XH 3-pol. | 1 GND · 2 +5V · 3 A5 (POTI_LY) |
+| J5 | ECKE R | JST XH 6-pol., stehend, Pin 1 unten | 1 GND · 2 +5V · 3 A6 (SB) · 4 D9 (SD1) · 5 D3 (SD2) · 6 D6 (Kippschalter) |
+| J6 | POTI RX | JST XH 3-pol. | 1 GND · 2 +5V · 3 A2 (POTI_RX) |
 | J7 | POTI RY | JST XH 3-pol. | 1 GND · 2 +5V · 3 A4 (POTI_RY) |
+| J8 | MODELL | JST XH 3-pol. | 1 GND · 2 +5V · 3 A1 (MODEL) |
+| J9 | POTI S1 | JST XH 3-pol. | 1 GND · 2 +5V · 3 A0 (POTI_S1) |
+| J10 | LED | JST XH 2-pol. | 1 GND · 2 LED_A (Anode, D10 über R5) |
 | U2 | nRF24 | Buchse 2×4 | 1 GND · 2 +3V3_RF · 3 D7 (CE) · 4 D8 (CSN) · 5 D13 (SCK) · 6 D11 (MOSI) · 7 D12 (MISO) · 8 offen (IRQ) |
 
 Kabel mit Servo-Farben: **schwarz = GND (`-`), rot = +5 V (`+`), weiß = Signal (`S`)**. Bei den Potis
 liegen die drei Adern in genau dieser Reihenfolge im XH-Gehäuse (Pin 1 schwarz), ein flaches Servokabel
-passt also ohne Kreuzen. Bei den Schaltern Pin 1 rot, Pin 2 weiß.
+passt also ohne Kreuzen.
+
+**Eckenstecker**, im Druck `- + A 1 2 T` (links) bzw. `- + B 1 2 K` (rechts):
+
+- Analoger 3-Stufen-Schalter (EIN-AUS-EIN, A/B): Mittelkontakt an Pin 3, die Außenkontakte an `+` und
+  `-`. Ergibt 0 / 2,5 / 5 V.
+- Digitaler 3-Stufen-Schalter (EIN-AUS-EIN, 1/2): Mittelkontakt an `-`, die Außenkontakte an Pin 4 und 5.
+- Schulterschalter (T = Taster links, K = Kippschalter rechts): ein Kontakt an `-`, der andere an Pin 6.
+- `-` und `+` dürfen im Kabelbaum verzweigen (ein Ring für alle Schalter der Ecke).
+
+**Drehschalter Modellwahl (J8)**: 1×12 mit Anschlag auf 6 Stellungen. Zwischen die Kontakte 1–6
+kommen fünf 1k-Widerstände als Kette (direkt an die Lötfahnen), Kontakt 1 an `-`, Kontakt 6 an `+`,
+Schleifer an `S`. Stellung 1 … 6 liefert 0, 1, 2, 3, 4, 5 V; die Firmware macht daraus Modell 0 … 5 und
+wählt die Funkadresse.
 
 Die Potis (5k–10k linear) hängen zwischen +5 V und GND, der Schleifer geht auf `S`. Vertauschte Enden
-drehen nur die Richtung um (im Code oder durch Umstecken der Außenanschlüsse korrigierbar). Die Schalter
-verbinden `+` mit `S`.
+drehen nur die Richtung um (im Code oder durch Umstecken der Außenanschlüsse korrigierbar).
+
+## Firmware und Empfänger
+
+`src/main.cpp` schickt ein generisches Paket: Modellnummer, vier Stickachsen (0–1023, kalibriert),
+Reserve-Poti roh, SA–SD als 0/1/2, beide Schulterschalter als 0/1. Was ein Schalter bedeutet,
+entscheidet der jeweilige Empfänger. Die Modellnummer wählt die Adresse aus `config::ADDRESSES`
+(Modell 0 = `00100` wie bisher, vorhandene Empfänger laufen weiter). **Empfänger müssen `Data_Package`
+identisch definieren** und sollten nach ~0,5 s ohne Paket auf Neutral gehen, damit beim Umschalten des
+Modells nichts weiterfährt.
 
 ## Abweichungen von der Skizze
 
-- **Reihenfolge Y über X:** Links sitzt POTI LY über POTI LX, rechts POTI RY über POTI RX (in der
-  Skizze umgekehrt). Am Nano liegen die Pins von oben nach unten A5, A4, A3, A2, A1, A0. Nur in dieser
-  Reihenfolge kreuzen sich die Leitungen nicht. Die Kabel sind beschriftet, die Lage am Gehäuse ist
-  damit egal.
-- **Poti-Stecker in Servo-Reihenfolge:** `-` `+` `S` statt `+` `-` `S` wie in der Skizze, damit Kabel in
-  Servo-Farben (schwarz, rot, weiß) der Reihe nach passen.
-- **Stecker JST XH statt Stiftleisten:** verpolsicher und rastend. Die Stecker liegen waagerecht an der
-  Kante, auch die beiden Schalter-Stecker.
-- **J1 als Schraubklemme:** Ein Akku-Stecker im gleichen System wie die Schalter könnte versehentlich
-  auf einen Schalter-Stecker gesteckt werden und würde dann den Nano mit Akkuspannung zerstören.
-- **Neu dazugekommen:** 3,3-V-Regler für das Funkmodul, Verpolschutzdiode, Pull-downs für die Schalter,
-  Kondensatoren an den Poti-Schleifern, drei optionale Befestigungslöcher.
+- **Reihenfolge der Stecker:** Links von oben J2, J4 (LY), J3 (LX), J8, J9, J10; rechts J5, J7 (RY),
+  J6 (RX). Die Reihenfolge der Poti-Stecker folgt der Pinfolge am Nano, nur so kreuzt sich nichts.
+  Die Kabel sind beschriftet, die Lage am Gehäuse ist damit egal.
+- **Poti-Stecker in Servo-Reihenfolge:** `-` `+` `S`, damit Kabel in Servo-Farben (schwarz, rot, weiß)
+  der Reihe nach passen.
+- **Stecker JST XH statt Stiftleisten:** verpolsicher und rastend. Die 6-poligen Eckenstecker stehen
+  an der Kante (Pinreihe senkrecht), weil sie liegend nicht neben die Nano-Leiste passen.
+- **J1 als Schraubklemme:** Ein Akku-Stecker im gleichen System wie die Signalstecker könnte
+  versehentlich auf einen Signalstecker gesteckt werden und würde dann den Nano mit Akkuspannung zerstören.
+- **Neu dazugekommen:** 3,3-V-Regler für das Funkmodul, Verpolschutzdiode, Teiler für SA/SB,
+  LED-Vorwiderstand, zwei optionale Befestigungslöcher.
+
+### Änderungen gegenüber Rev A
+
+- Eckenstecker J2/J5 6-polig statt 2-polig; Schalter gegen GND mit internem Pull-up (R1/R2 von Rev A
+  entfallen), neue Teiler R1–R4, LED R5.
+- Neue Stecker J8 (Modellwahl), J9 (Reserve-Poti), J10 (LED). Loch H3 entfällt.
+- Glättungskondensatoren C1–C4 an den Stick-Schleifern entfallen (kein Platz; 10k-Potis sind als
+  ADC-Quelle in Ordnung).
+- Andere Pinbelegung der Sticks (A2–A5), damit die Leiterbahnen kreuzungsfrei bleiben; `config.h` passt.
 
 ## In KiCad öffnen
 
@@ -98,7 +139,7 @@ Vor dem Bestellen messen und prüfen:
 - **Nano:** Reihenabstand 15,24 mm (Mitte zu Mitte). USB-Buchse zeigt zur Unterkante.
 - **Elkos:** C7 Ø 6,3 mm (Raster 2,5), C5 und C6 Ø 5 mm (Raster 2). Gekaufte Elkos auf die Kreise im
   Ausdruck stellen.
-- Die übrigen Teile (Widerstände Raster 7,62 mm, Diode 7,62 mm, Keramik Raster 2,5 mm, Stecker) auflegen.
+- Die übrigen Teile (Widerstände stehend Raster 2,54 mm, Diode 7,62 mm, Keramik Raster 2,5 mm, Stecker) auflegen.
 
 ## Bestellen (JLCPCB)
 
@@ -113,8 +154,11 @@ Menge**, dazu Verwendung, Preis und Lieferbarkeit (Stand im Spaltenkopf). Im Rei
 „Artikelnummer" die Nummer genau so eintragen (mit Leerzeichen und Komma, z. B. `MKDS 1,5 2 5,08`) und
 die Menge setzen. Vor dem Bestellen prüfen, ob jede Zeile noch „ab Lager" ist.
 
-- Nicht enthalten: Arduino Nano und Funkmodul (vorhanden), Potis, Schalter, Kabel, Akku und die
-  Befestigung H1–H3 (Schrauben und Abstandshalter je nach Gehäuse).
+- Nicht enthalten: Arduino Nano und Funkmodul (vorhanden), Potis, Schalter, Drehschalter mit den
+  fünf 1k der Kette, LED, Kabel, Akku und die Befestigung H1–H2 (Schrauben und Abstandshalter je nach
+  Gehäuse).
+- Die 6-poligen XH-Teile (`JST XH6P ST`, `JST XH6P BU`) und `METALL 1,00K` sind in `reichelt.py` noch
+  nicht gegen reichelt.de geprüft (Spalte Lieferbarkeit „prüfen").
 - Die Crimpkontakte brauchen eine Crimpzange für JST XH. Ohne Zange fertig konfektionierte XH-Kabel nehmen.
 - Die Nummern stehen in `reichelt.py`. Kommt in `design.py` ein Bauteil dazu oder fällt eines weg, bricht
   `make_fertigung.py` ab, bis `reichelt.py` wieder passt. Ein geänderter Wert muss dort von Hand
@@ -124,14 +168,16 @@ die Menge setzen. Vor dem Bestellen prüfen, ob jede Zeile noch „ab Lager" ist
 
 Reihenfolge von flach nach hoch, jeweils von der Oberseite stecken, unten löten:
 
-1. Widerstände R1, R2.
-2. Diode **D1**: Ring (Kathode) zum eckigen Pad / zum Strich im Druck (rechts).
-3. Keramik-Kondensatoren C1–C4, C8 (100 nF) – ohne Polung.
+1. Diode **D1**: Ring (Kathode) zum eckigen Pad / zum Strich im Druck (rechts).
+2. Keramik-Kondensator C8 (100 nF) – ohne Polung.
+3. Widerstände **R1–R5** stehend: Beine auf 2,54 mm biegen, der Körper steht über dem eckigen Pad 1.
+   R1/R2 und R3/R4 sind 10k, R5 ist 1k.
 4. Regler **U3 LF33ABV**: Metallfahne zur Oberkante der Platine (Seite mit der Doppellinie im Druck),
    Beschriftung zum Nano. Pin 1 (Eingang) ist das eckige Pad.
 5. Buchsenleisten für den Nano (2 × 1×15) und das Funkmodul (2×4): gerade ausrichten, zuerst nur je
    einen Pin löten, prüfen, dann den Rest. Tipp: Nano bzw. Modul zum Ausrichten einstecken.
-6. XH-Stecker J2–J7 (Pin 1 = eckiges Pad, außen) und die Schraubklemme J1 (Drahteinführung zur
+6. XH-Stecker: liegende J3, J4, J6–J10 (Pin 1 = eckiges Pad, außen), stehende J2/J5 (Pin 1 = eckiges
+   Pad, links oben bzw. rechts unten; Rastnase zur Kante) und die Schraubklemme J1 (Drahteinführung zur
    Unterkante).
 7. Elkos C5, C6, C7: **langes Bein = Plus** = eckiges Pad, Plus-Zeichen im Druck; die bedruckte Hälfte des
    Kreises ist Minus.
@@ -151,11 +197,19 @@ Reihenfolge von flach nach hoch, jeweils von der Oberseite stecken, unten löten
 
 ## Neu erzeugen
 
-Alles in einem Schritt:
+Alles in einem Schritt, mit dem Python von KiCad 10:
 
 ```
 "C:/Users/braun/AppData/Local/Programs/KiCad/10.0/bin/python.exe" alles_erzeugen.py
 ```
+
+Auf dem Mac:
+
+```
+/Applications/KiCad/KiCad.app/Contents/Frameworks/Python.framework/Versions/Current/bin/python3 alles_erzeugen.py
+```
+
+(Pillow muss in diesem Python installiert sein: `… /python3 -m pip install --user Pillow`.)
 
 Einzelschritte: `make_footprints.py` (eigene Footprints), `make_sch.py` + `check_sch.py` (Schaltplan,
 ERC, Netzliste, PDF), `make_pcb.py` (Platine), `check_design.py` (Vergleich mit config.h, main.cpp, Skizze
