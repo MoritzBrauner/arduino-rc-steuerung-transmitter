@@ -14,9 +14,10 @@ namespace sticks = config::thresholds::sticks;
 RF24 radio(pins::CE, pins::CSN); // CE, CSN
 
 //Data Package: Rohwerte aller Eingaenge plus gewaehltes Modell. Der Empfaenger entscheidet,
-//was ein Schalter bedeutet. Muss im Empfaenger identisch definiert sein (max. 32 Byte).
-struct Data_Package {
-  uint8_t  model;   // 0..5, Stellung des Drehschalters
+//was ein Schalter bedeutet. Muss im Empfaenger identisch und packed definiert sein (17 Byte, max. 32);
+//auf einem ESP32 fuegt der Compiler ohne packed Fuellbytes ein.
+struct __attribute__((packed)) Data_Package {
+  uint8_t  model;   // 0..11, Stellung des Drehschalters
 
   uint16_t lx;      // Sticks 0..1023 (kalibriert, siehe config.h)
   uint16_t ly;
@@ -32,6 +33,7 @@ struct Data_Package {
   uint8_t  lz;      // Schulter links (Taster, gefedert): 0 = Richtung 1, 1 = Mitte, 2 = Richtung 2
   uint8_t  rz;      // Schulter rechts: 1 = eingeschaltet
 };
+static_assert(sizeof(Data_Package) == 17, "Data_Package: Groesse muss zum Empfaenger und zur README passen");
 //Datenpacket als "data" festlegen
 Data_Package data;
 
