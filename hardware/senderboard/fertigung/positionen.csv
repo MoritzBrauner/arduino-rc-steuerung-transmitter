@@ -5,7 +5,7 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "C8","100nF","C_Rect_L4.0mm_W2.5mm_P2.50mm",26.310000,62.200000,90.000000,top
 "D1","1N5817","D_DO-41_SOD81_P7.62mm_Horizontal",42.600000,13.600000,180.000000,top
 "J1","PWR","TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",36.540000,6.000000,0.000000,top
-"J2","ECKE_L","JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical",4.200000,56.500000,-90.000000,top
+"J2","ECKE_L","JST_XH_B7B-XH-A_1x07_P2.50mm_Vertical",4.200000,59.000000,-90.000000,top
 "J3","POTI_LX","JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",4.200000,29.000000,0.000000,top
 "J4","POTI_LY","JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical",4.200000,36.500000,0.000000,top
 "J5","ECKE_R","JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical",40.800000,44.000000,90.000000,top
@@ -19,5 +19,6 @@ Ref,Val,Package,PosX,PosY,Rot,Side
 "R3","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",33.500000,42.300000,0.000000,top
 "R4","10k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",33.500000,47.500000,-90.000000,top
 "R5","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",11.400000,8.400000,180.000000,top
+"R6","1k","R_Axial_DIN0207_L6.3mm_D2.5mm_P2.54mm_Vertical",9.400000,50.400000,0.000000,top
 "U1","Arduino Nano","Arduino_Nano_Sockel",14.880000,42.190000,0.000000,top
 "U3","LF33ABV","TO-220-3_Vertical",4.000000,76.000000,0.000000,top

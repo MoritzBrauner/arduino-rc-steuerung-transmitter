@@ -484,6 +484,18 @@
       {
         "netclass": "Signal",
         "pattern": "LED_A"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D1_SW_L1"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "D5_SW_L2"
+      },
+      {
+        "netclass": "Signal",
+        "pattern": "SW_L1"
       }
     ]
   },

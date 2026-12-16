@@ -109,7 +109,7 @@ HOLE_KEEPOUT_R = 3.2          # Kupfer- und Bauteilfreiheit um M3 (Schraubenkopf
 # PLACEMENT: ref -> (x, y, rot). Ursprung der Bibliotheks-Footprints = Pad 1.
 # ---------------------------------------------------------------------------
 XH_L, XH_R = 4.2, BOARD_W - 4.2       # Pin 1 der liegenden XH-Stecker (aussen), Signal innen; Pinreihe der stehenden
-Y_ECKE_L, Y_ECKE_R = 33.5, 46.0       # Pin 1 von J2 (oben) und J5 (unten); Pins 33,5 .. 46,0
+Y_ECKE_L, Y_ECKE_R = 31.0, 46.0       # Pin 1 von J2 (oben, 7-polig: 31,0 .. 46,0) und J5 (unten, 6-polig: 46,0 .. 33,5)
 Y_LY, Y_LX, Y_MODELL, Y_S1, Y_LED = 53.5, 61.0, 68.5, 76.0, 86.0   # linke liegende Stecker
 Y_RY, Y_RX = 53.8, 62.0                                             # rechte liegende Stecker (tiefer als links: Platz fuer den Druck)
 
@@ -118,8 +118,9 @@ Y_RY, Y_RX = 53.8, 62.0                                             # rechte lie
 UNDER_X = {"+5V": 19.5, "A7": 18.8, "A5": 18.2, "A3": 17.6, "A1": 17.0, "A0": 16.4}
 BAND_Y = {"+5V": 31.5, "A7": 41.2, "A5": 42.0, "A3": 42.8, "A1": 43.6, "A0": 44.4}
 LANE_L_B = {"A5": 10.6, "A3": 11.2, "A1": 11.8, "A0": 12.4}        # linke Kantenspur, Unterseite (zu Pin 3)
-LANE_L_T = {"D2": 12.4, "D4": 11.8, "D5": 11.2}                    # linke Kantenspur, Oberseite (J2 -> Nano)
-GND_R2_X = 13.25                                                    # GND von R2 zum Nano-Pad 4 (Oberseite)
+LANE_L_T = {"D1": 12.4, "D2": 11.8, "D4": 11.2, "D5": 10.6}        # linke Kantenspur, Oberseite (J2 -> Nano)
+SA_X = 7.4                                                          # SA von J2 Pin 3 runter zum Band (Unterseite)
+BAND_L_Y, BAND_L_X = 29.3, 12.5          # +5-V-Band links von x 12,5 hoeher (J2 Pin 1 sitzt jetzt bei y 31)                                                    # GND von R2 zum Nano-Pad 4 (Oberseite)
 LANE_R_T = {"A6": 31.7, "A4": 32.3, "A2": 32.9}                    # rechte Spur, Oberseite (Nano -> Stecker)
 LANE_R_B_D9 = 31.7                                                  # rechte Spur, Unterseite (D9 hoch zu J5)
 D3_X, D6_X = 16.6, 17.4               # Oberseite zwischen den Nano-Leisten hoch, links an der nRF-Buchse vorbei
@@ -146,7 +147,8 @@ PLACEMENT = {
     # --- links ---
     "J2": (XH_L, Y_ECKE_L, 270),          # stehend, Pin 1 oben, Koerper zur Kante
     "R1": (11.6, 33.3, 180),              # Pad 1 (SA) rechts, Pad 2 (+5 V) links (hoch zum Band)
-    "R2": (11.6, 36.5, 180),              # Pad 1 (SA) rechts, Pad 2 (GND) links (Bahn zu Nano-Pad 4)
+    "R2": (11.6, 36.5, 180),              # Pad 1 (SA) rechts, Pad 2 (GND) links (Masseflaeche unten)
+    "R6": (9.4, 39.6, 0),                 # 1k in Reihe: Pad 1 (J2.4) links, Pad 2 (D1) rechts
     "J4": (XH_L, Y_LY, 0),
     "J3": (XH_L, Y_LX, 0),
     "J8": (XH_L, Y_MODELL, 0),

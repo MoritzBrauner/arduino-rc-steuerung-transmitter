@@ -4,7 +4,8 @@ Bestueckungsdruck (Siebdruck oben) des Senderboards, wird von make_pcb.py aufger
 
 - Referenzen (R1, C5, ...) auf bzw. neben den Bauteilen, Schrift 1,0 mm
 - an jedem Stecker: Name mit Referenz und je Pin ein Zeichen (+ = +5 V, - = GND, S = Signal/Schleifer,
-  bei den Eckensteckern A/B = 3-Stufen analog, 1/2 = 3-Stufen digital, T = Taster, K = Kippschalter;
+  bei den Eckensteckern A/B = 3-Stufen analog, 1/2 = 3-Stufen digital, T = Taster (links beide Richtungen),
+  K = Kippschalter;
   LED: K = Kathode, A = Anode). Pin 1 ist das eckige Pad und hat zusaetzlich die Markierung des Footprints.
   Liegende Stecker: Zeichen ueber der Pinreihe. Stehende Stecker (J2, J5): Zeichen neben jedem Pin,
   Name darueber.
@@ -19,14 +20,14 @@ TH = 0.15          # Strichstaerke
 
 # Zeichen je Pin
 PIN_CHARS = {
-    "J2": {1: "-", 2: "+", 3: "A", 4: "1", 5: "2", 6: "T"},
+    "J2": {1: "-", 2: "+", 3: "A", 4: "T", 5: "1", 6: "2", 7: "T"},
     "J5": {1: "-", 2: "+", 3: "B", 4: "1", 5: "2", 6: "K"},
     "J3": {1: "-", 2: "+", 3: "S"}, "J4": {1: "-", 2: "+", 3: "S"},     # Potis wie Servokabel:
     "J6": {1: "-", 2: "+", 3: "S"}, "J7": {1: "-", 2: "+", 3: "S"},     # schwarz, rot, weiss
     "J8": {1: "-", 2: "+", 3: "S"}, "J9": {1: "-", 2: "+", 3: "S"},
     "J10": {1: "K", 2: "A"},
 }
-CONN_NAMES = {"J2": "J2 ECKE L", "J5": "J5 ECKE R",
+CONN_NAMES = {"J2": "J2 L", "J5": "J5 ECKE R",      # links kurz: neben dem Namen sitzt C7
               "J4": "LY", "J3": "LX", "J8": "MW", "J9": "S1", "J10": "LED",
               "J7": "RY", "J6": "RX"}     # liegende: kurz, in der Zeichenzeile neben S (Referenz im Bestueckungsplan)
 
@@ -38,7 +39,7 @@ REF_POS = {
     "C6": (13.85, 19.0, 0),
     "C7": (14.45, 25.5, 0),
     "C8": (29.2, 27.0, 0),
-    # R1-R4 (alle 10k, untereinander tauschbar) ohne Referenz: kein Platz neben den Eckensteckern
+    # R1-R4 (alle 10k, untereinander tauschbar) und R6 ohne Referenz: kein Platz neben den Eckensteckern
     "R5": (11.4, 84.3, 0),
 }
 
@@ -148,7 +149,7 @@ def misc(board, m):
     add_text(board, m, "nRF24 auf Unterseite", xm, 23.0)
     add_text(board, m, "Antenne nach oben", xm, 21.0)
     add_poly(board, m, [(xm - 0.8, 19.7), (xm + 0.8, 19.7), (xm, 18.5)])
-    add_text(board, m, "nRF24 PA+LNA, Buchse 2x4", 22.5, 40.5, layer=pcbnew.B_SilkS)   # unten, spiegelverkehrt
+    add_text(board, m, "nRF24 Buchse", 22.5, 40.5, layer=pcbnew.B_SilkS)   # unten, spiegelverkehrt (kurz: R6 links)
     # Titel oben rechts
     xt = (32.3 + m.BOARD_W) / 2.0
     add_text(board, m, "Senderboard", xt, 11.0)

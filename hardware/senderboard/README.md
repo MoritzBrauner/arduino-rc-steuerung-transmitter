@@ -24,10 +24,10 @@ und die Pinbelegung aus [`include/config.h`](../../include/config.h).
   wenig Strom. C5–C8 puffern, C7/C8 sitzen direkt an der Buchse.
 - **J1 AKKU** unten rechts (wie „V in" in der Skizze): Schraubklemme, dahinter **D1** als Verpolschutz
   zum VIN-Pin des Nano. Der Regler auf dem Nano macht daraus +5 V.
-- **J2 / J5 Eckenstecker** (JST XH 6-polig, stehend an der linken bzw. rechten Kante): alles, was in
+- **J2 / J5 Eckenstecker** (JST XH 7-polig links, 6-polig rechts, stehend an der Kante): alles, was in
   einer oberen Gehäuseecke sitzt, kommt über einen Kabelbaum an einen Stecker: ein analoger
   3-Stufen-Schalter (SA links, SB rechts), ein digitaler 3-Stufen-Schalter (SC links, SD rechts) und
-  der Schulterschalter (links gefedert, rechts rastend).
+  der Schulterschalter (links gefedert mit beiden Richtungen, rechts rastend).
 - **Potis (JST XH 3-polig, liegend)**: links LY, LX, darunter **J8 MODELL** (Drehschalter) und
   **J9 POTI S1** (Reserve); rechts RY, RX. Pin 1 (eckiges Pad) liegt außen an der Kante, das Signal innen,
   Reihenfolge wie ein Servokabel `-` `+` `S` (schwarz, rot, weiß).
@@ -36,7 +36,7 @@ und die Pinbelegung aus [`include/config.h`](../../include/config.h).
 - **R1/R2, R3/R4** 10k: Spannungsteiler am Mittelkontakt der analogen 3-Stufen-Schalter SA/SB. Der
   Schalter legt den Mittelkontakt auf `+` oder `-`, in der Mittelstellung liefert der Teiler 2,5 V.
 - Alle digitalen Schalter schalten gegen GND, der Nano liest mit internem Pull-up. Keine Widerstände
-  dafür auf der Platine.
+  dafür auf der Platine, nur **R6** (1 k) in Reihe zum Taster an D1/TX.
 - **H1, H2**: Befestigungslöcher M3 oben, optional (unten sitzen J10 und J1).
 
 ## Stecker
@@ -44,7 +44,7 @@ und die Pinbelegung aus [`include/config.h`](../../include/config.h).
 | Ref | Name | Typ | Belegung |
 |---|---|---|---|
 | J1 | AKKU | Schraubklemme 2-pol., RM 5,08 | 1 VBAT (Plus, 6,5–12 V) · 2 GND |
-| J2 | ECKE L | JST XH 6-pol., stehend, Pin 1 oben | 1 GND · 2 +5V · 3 A7 (SA) · 4 D2 (SC1) · 5 D4 (SC2) · 6 D5 (Taster) |
+| J2 | ECKE L | JST XH 7-pol., stehend, Pin 1 oben | 1 GND · 2 +5V · 3 A7 (SA) · 4 SW_L1 (Taster, D1 über R6) · 5 D2 (SC1) · 6 D4 (SC2) · 7 D5 (Taster) |
 | J3 | POTI LX | JST XH 3-pol. | 1 GND · 2 +5V · 3 A3 (POTI_LX) |
 | J4 | POTI LY | JST XH 3-pol. | 1 GND · 2 +5V · 3 A5 (POTI_LY) |
 | J5 | ECKE R | JST XH 6-pol., stehend, Pin 1 unten | 1 GND · 2 +5V · 3 A6 (SB) · 4 D9 (SD1) · 5 D3 (SD2) · 6 D6 (Kippschalter) |
@@ -59,13 +59,24 @@ Kabel mit Servo-Farben: **schwarz = GND (`-`), rot = +5 V (`+`), weiß = Signal 
 liegen die drei Adern in genau dieser Reihenfolge im XH-Gehäuse (Pin 1 schwarz), ein flaches Servokabel
 passt also ohne Kreuzen.
 
-**Eckenstecker**, im Druck `- + A 1 2 T` (links) bzw. `- + B 1 2 K` (rechts):
+**Eckenstecker**, im Druck `- + A T 1 2 T` (links, 7-polig) bzw. `- + B 1 2 K` (rechts, 6-polig):
 
 - Analoger 3-Stufen-Schalter (EIN-AUS-EIN, A/B): Mittelkontakt an Pin 3, die Außenkontakte an `+` und
   `-`. Ergibt 0 / 2,5 / 5 V.
-- Digitaler 3-Stufen-Schalter (EIN-AUS-EIN, 1/2): Mittelkontakt an `-`, die Außenkontakte an Pin 4 und 5.
-- Schulterschalter (T = Taster links, K = Kippschalter rechts): ein Kontakt an `-`, der andere an Pin 6.
+- Digitaler 3-Stufen-Schalter (EIN-AUS-EIN, 1/2): Mittelkontakt an `-`, die Außenkontakte an die
+  beiden Pins `1` und `2` (links Pin 5/6, rechts Pin 4/5).
+- Schulter-Taster links ((EIN)-AUS-(EIN), beide Richtungen): Mittelkontakt an `-`, die Außenkontakte an
+  Pin 4 und Pin 7 (`T` und `T`). Im Paket steht er als 0 / 1 / 2. Pin 4 geht über **R6** (1 k) an D1/TX
+  des Nano, siehe unten.
+- Schulter-Kippschalter rechts (K): ein Kontakt an `-`, der andere an Pin 6.
 - `-` und `+` dürfen im Kabelbaum verzweigen (ein Ring für alle Schalter der Ecke).
+
+**D1/TX als Eingang:** Dem Nano fehlte ein Eingang für die zweite Taster-Richtung, D10 (LED) scheidet
+als SPI-SS aus. D1 ist der TX-Pin der USB-Seriell-Schnittstelle, am Nano über 1 k nur am Eingang des
+USB-Chips. Die Firmware startet `Serial` deshalb nur im Debug-Build (`DEBUG true` in `main.cpp`); im
+Normalbetrieb ist D1 ein gewöhnlicher Eingang mit Pull-up. R6 begrenzt den Strom, falls TX doch sendet
+(Debug-Build oder Bootloader beim Upload) und der Taster gerade gehalten wird. Konsequenzen: **Upload
+nur mit Taster in Mittelstellung**, und im Debug-Build Richtung 1 nicht benutzen.
 
 **Drehschalter Modellwahl (J8)**: Stufenschalter 1×12. Zwischen die Kontakte 1–12 kommen elf
 1k-Widerstände als Kette (direkt an die Lötfahnen, Beine kurz), Kontakt 1 an `-`, Kontakt 12 an `+`,
@@ -85,7 +96,8 @@ drehen nur die Richtung um (im Code oder durch Umstecken der Außenanschlüsse k
 ## Firmware und Empfänger
 
 `src/main.cpp` schickt ein generisches Paket: Modellnummer, vier Stickachsen (0–1023, kalibriert),
-Reserve-Poti roh, SA–SD als 0/1/2, beide Schulterschalter als 0/1. Was ein Schalter bedeutet,
+Reserve-Poti roh, SA–SD als 0/1/2, der linke Schulter-Taster als 0/1/2, der rechte Schulterschalter
+als 0/1. Was ein Schalter bedeutet,
 entscheidet der jeweilige Empfänger. Die Modellnummer wählt die Adresse aus `config::ADDRESSES`
 (Modell 0 = `00100` wie bisher, vorhandene Empfänger laufen weiter). **Empfänger müssen `Data_Package`
 identisch definieren** und sollten nach ~0,5 s ohne Paket auf Neutral gehen, damit beim Umschalten des
@@ -107,8 +119,8 @@ Modells nichts weiterfährt.
 
 ### Änderungen gegenüber Rev A
 
-- Eckenstecker J2/J5 6-polig statt 2-polig; Schalter gegen GND mit internem Pull-up (R1/R2 von Rev A
-  entfallen), neue Teiler R1–R4, LED R5.
+- Eckenstecker J2 7-polig / J5 6-polig statt 2-polig; Schalter gegen GND mit internem Pull-up (R1/R2
+  von Rev A entfallen), neue Teiler R1–R4, LED R5, Schutz R6 am D1/TX-Eingang.
 - Neue Stecker J8 (Modellwahl), J9 (Reserve-Poti), J10 (LED). Loch H3 entfällt.
 - Glättungskondensatoren C1–C4 an den Stick-Schleifern entfallen (kein Platz; 10k-Potis sind als
   ADC-Quelle in Ordnung).
@@ -189,8 +201,8 @@ Reihenfolge von flach nach hoch, jeweils von der Oberseite stecken, unten löten
 
 1. Diode **D1**: Ring (Kathode) zum eckigen Pad / zum Strich im Druck (rechts).
 2. Keramik-Kondensator C8 (100 nF) – ohne Polung.
-3. Widerstände **R1–R5** stehend: Beine auf 2,54 mm biegen, der Körper steht über dem eckigen Pad 1.
-   R1/R2 und R3/R4 sind 10k, R5 ist 1k.
+3. Widerstände **R1–R6** stehend: Beine auf 2,54 mm biegen, der Körper steht über dem eckigen Pad 1.
+   R1/R2 und R3/R4 sind 10k, R5 und R6 sind 1k (R6 sitzt unter R2 neben J2).
 4. Regler **U3 LF33ABV**: Metallfahne zur Oberkante der Platine (Seite mit der Doppellinie im Druck),
    Beschriftung zum Nano. Pin 1 (Eingang) ist das eckige Pad.
 5. Buchsenleisten für den Nano (2 × 1×15, von oben) und das Funkmodul (2×4, **von unten stecken, oben

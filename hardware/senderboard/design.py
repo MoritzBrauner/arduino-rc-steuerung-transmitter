@@ -68,7 +68,7 @@ def FP_XH(n):
     return "senderboard:JST_XH_B%dB-XH-A_1x%02d_P2.50mm_Vertical" % (n, n)
 
 
-XH_SIZES = (2, 3, 6)     # verwendete Polzahlen (make_footprints.py)
+XH_SIZES = (2, 3, 6, 7)  # verwendete Polzahlen (make_footprints.py)
 
 
 def SYM_CONN(n):
@@ -102,10 +102,11 @@ _p("D1", "1N5817", FP_DO41, "Diode:1N5817",
 _p("J1", "PWR", FP_TB2, "Connector:Screw_Terminal_01x02",
    "Schraubklemme 2-pol. RM 5,08 fuer den Akku: 1 = Plus (6,5..12 V), 2 = GND",
    "Phoenix MKDS 1,5/2-5,08 oder kompatibel (z. B. AKL 101-02)")
-_p("J2", "ECKE_L", FP_XH(6), SYM_CONN(6),
-   "Stecker Gehaeuseecke links, JST XH 6-pol. stehend an der Kante, Pin 1 oben: 1 GND, 2 +5 V, "
-   "3 SA (3-Stufen analog, Mittelkontakt), 4 SC1, 5 SC2 (3-Stufen digital, gegen GND), 6 Schulter-Taster",
-   "JST B6B-XH-A (stehend)")
+_p("J2", "ECKE_L", FP_XH(7), SYM_CONN(7),
+   "Stecker Gehaeuseecke links, JST XH 7-pol. stehend an der Kante, Pin 1 oben: 1 GND, 2 +5 V, "
+   "3 SA (3-Stufen analog, Mittelkontakt), 4 Taster Richtung 1 (D1/TX ueber R6), 5 SC1, 6 SC2 "
+   "(3-Stufen digital, gegen GND), 7 Taster Richtung 2 (D5)",
+   "JST B7B-XH-A (stehend)")
 _p("J3", "POTI_LX", FP_XH(3), SYM_CONN(3),
    "Stecker Poti links X, JST XH 3-pol. wie Servokabel: 1 = GND (schwarz), 2 = +5 V (rot), 3 = Schleifer (weiss)",
    "JST B3B-XH-A (stehend)")
@@ -139,6 +140,8 @@ _R = [
     ("R3", "10k", "Teiler SB: A6 -> +5 V", "Metallschicht 1/4 W (0207) stehend, 1 % oder 5 %"),
     ("R4", "10k", "Teiler SB: A6 -> GND (Mittelstellung = 2,5 V)", "Metallschicht 1/4 W (0207) stehend, 1 % oder 5 %"),
     ("R5", "1k", "Vorwiderstand Link-LED (D10 -> J10.2, ca. 3 mA)", "Metallschicht 1/4 W (0207) stehend, 1 % oder 5 %"),
+    ("R6", "1k", "in Reihe J2 Pin 4 -> D1/TX: schuetzt den Pin, falls TX sendet (Debug, Upload) waehrend der Taster "
+     "gehalten wird", "Metallschicht 1/4 W (0207) stehend, 1 % oder 5 %"),
 ]
 for _ref, _val, _desc, _ord in _R:
     _p(_ref, _val, FP_R_V, "Device:R", "Widerstand %s, %s" % (_val, _desc), _ord)
@@ -198,9 +201,11 @@ _c("A6_SCHALTER_SB", "U1.25", "J5.3", "R3.1", "R4.1")
 _c("A7_SCHALTER_SA", "U1.26", "J2.3", "R1.1", "R2.1")
 
 # Digital (gegen GND, interner Pull-up): 3-Stufen-Schalter SC/SD, Schulterschalter, LED
-_c("D2_SC1", "U1.5", "J2.4")
-_c("D4_SC2", "U1.7", "J2.5")
-_c("D5_SW_L", "U1.8", "J2.6")
+_c("SW_L1", "J2.4", "R6.1")
+_c("D1_SW_L1", "R6.2", "U1.1")
+_c("D2_SC1", "U1.5", "J2.5")
+_c("D4_SC2", "U1.7", "J2.6")
+_c("D5_SW_L2", "U1.8", "J2.7")
 _c("D9_SD1", "U1.12", "J5.4")
 _c("D3_SD2", "U1.6", "J5.5")
 _c("D6_SW_R", "U1.9", "J5.6")
@@ -214,8 +219,9 @@ _c("D11_NRF_MOSI", "U1.14", "U2.6")
 _c("D12_NRF_MISO", "U1.15", "U2.7")
 _c("D13_NRF_SCK", "U1.16", "U2.5")
 
-# Bewusst unbeschaltet: Nano D0/D1 (USB-Seriell), RESET, 3V3, AREF; nRF IRQ
-NC = [("U1", str(n)) for n in (1, 2, 3, 17, 18, 28)] + [("U2", "8")]
+# Bewusst unbeschaltet: Nano D0 (USB-Seriell RX), RESET, 3V3, AREF; nRF IRQ.
+# D1/TX ist Eingang fuer den Taster (Serial nur im Debug-Build), siehe README.
+NC = [("U1", str(n)) for n in (2, 3, 17, 18, 28)] + [("U2", "8")]
 
 # Netze mit PWR_FLAG im Schaltplan (power_in-Pins ohne treibenden power_out)
 ERC_PWR_FLAG_NETS = ["GND", "VIN"]
@@ -251,9 +257,10 @@ PIN_MAP = {
     "POTI_LY": ("A5", 24, ("J4", "3"), "Poti links Y, Schleifer"),
     "SWITCH_SB": ("A6", 25, ("J5", "3"), "3-Stufen SB rechts, Mittelkontakt (Teiler R3/R4)"),
     "SWITCH_SA": ("A7", 26, ("J2", "3"), "3-Stufen SA links, Mittelkontakt (Teiler R1/R2)"),
-    "SWITCH_SC1": ("D2", 5, ("J2", "4"), "3-Stufen SC links, Kontakt 1 (Pull-up)"),
-    "SWITCH_SC2": ("D4", 7, ("J2", "5"), "3-Stufen SC links, Kontakt 2 (Pull-up)"),
-    "SWITCH_L": ("D5", 8, ("J2", "6"), "Schulter-Taster links (Pull-up)"),
+    "SWITCH_L1": ("D1", 1, ("R6", "2"), "Schulter-Taster links, Richtung 1 (Pull-up, ueber R6 an J2.4; TX nur im Debug)"),
+    "SWITCH_SC1": ("D2", 5, ("J2", "5"), "3-Stufen SC links, Kontakt 1 (Pull-up)"),
+    "SWITCH_SC2": ("D4", 7, ("J2", "6"), "3-Stufen SC links, Kontakt 2 (Pull-up)"),
+    "SWITCH_L2": ("D5", 8, ("J2", "7"), "Schulter-Taster links, Richtung 2 (Pull-up)"),
     "SWITCH_SD1": ("D9", 12, ("J5", "4"), "3-Stufen SD rechts, Kontakt 1 (Pull-up)"),
     "SWITCH_SD2": ("D3", 6, ("J5", "5"), "3-Stufen SD rechts, Kontakt 2 (Pull-up)"),
     "SWITCH_R": ("D6", 9, ("J5", "6"), "Schulterschalter rechts (Pull-up)"),
@@ -270,7 +277,7 @@ SPI_MAP = {"MOSI": ("D11", 14, ("U2", "6")), "MISO": ("D12", 15, ("U2", "7")), "
 # ---------------------------------------------------------------------------
 CONNECTORS = {
     "J1": {1: "VBAT", 2: "GND"},
-    "J2": {1: "GND", 2: "+5V", 3: "A7", 4: "D2", 5: "D4", 6: "D5"},
+    "J2": {1: "GND", 2: "+5V", 3: "A7", 4: "SW_L1", 5: "D2", 6: "D4", 7: "D5"},
     "J3": {1: "GND", 2: "+5V", 3: "A3"},
     "J4": {1: "GND", 2: "+5V", 3: "A5"},
     "J5": {1: "GND", 2: "+5V", 3: "A6", 4: "D9", 5: "D3", 6: "D6"},
@@ -304,7 +311,7 @@ DIVIDERS = [
 ]
 
 # Digital gelesene config.h-Namen: main.cpp muss sie mit INPUT_PULLUP setzen (kein Widerstand auf der Platine)
-PULLUP_INPUTS = ["SWITCH_SC1", "SWITCH_SC2", "SWITCH_L", "SWITCH_SD1", "SWITCH_SD2", "SWITCH_R"]
+PULLUP_INPUTS = ["SWITCH_L1", "SWITCH_SC1", "SWITCH_SC2", "SWITCH_L2", "SWITCH_SD1", "SWITCH_SD2", "SWITCH_R"]
 
 
 def pad_net_map():

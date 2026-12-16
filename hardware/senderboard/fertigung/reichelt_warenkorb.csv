@@ -5,20 +5,22 @@ MPE 094-2-008;1;1;U2;Buchsenleiste 2,54 mm, 2x04, gerade, 8,5 mm hoch;0,34;0,34;
 LF33ABV;1;1;U3;LDO-Spannungsregler 3,3 V, 0,5 A, 1 %, TO-220 (ST);0,57;0,57;ab Lager
 1N 5817;1;1;D1;Schottkydiode 20 V, 1 A, DO-41;0,05;0,05;ab Lager
 MKDS 1,5 2 5,08;1;1;J1;Phoenix Leiterplattenklemme MKDS 1,5/2-5,08, 2-polig;0,98;0,98;ab Lager
-JST XH6P ST;2;2;J2 J5;JST XH Stiftleiste gerade, 1x6 (B6B-XH-A);0,27;0,54;ab Lager
+JST XH7P ST;1;1;J2;JST XH Stiftleiste gerade, 1x7 (B7B-XH-A);0,30;0,30;ab Lager
 JST XH3P ST;6;6;J3 J4 J6 J7 J8 J9;JST XH Stiftleiste gerade, 1x3 (B3B-XH-A);0,21;1,26;ab Lager
+JST XH6P ST;1;1;J5;JST XH Stiftleiste gerade, 1x6 (B6B-XH-A);0,27;0,27;ab Lager
 JST XH2P ST;1;1;J10;JST XH Stiftleiste gerade, 1x2 (B2B-XH-A);0,17;0,17;ab Lager
 METALL 10,0K;4;4;R1 R2 R3 R4;Metallschichtwiderstand 10,0 kOhm, 0207, 1 %;0,07;0,28;ab Lager
-METALL 1,00K;12;12;"R5 | Gehaeuse: Widerstandskette 11 x 1k am Drehschalter (1 Reserve; ab 10 Stueck guenstiger)";Metallschichtwiderstand 1,00 kOhm, 0207, 1 %;0,08;0,96;ab Lager
+METALL 1,00K;13;13;"R5 R6 | Gehaeuse: Widerstandskette 11 x 1k am Drehschalter (1 Reserve; ab 10 Stueck guenstiger)";Metallschichtwiderstand 1,00 kOhm, 0207, 1 %;0,08;1,04;ab Lager
 RD1C106M05011180;2;2;C5 C6;Elko radial 10 µF, 16 V, 105 °C, 5 x 11 mm, RM 2;0,05;0,10;ab Lager
 KA-A 100U 16;1;1;C7;Elko radial 100 µF, 16 V, 85 °C, 6,3 x 7 mm, RM 2,5;0,21;0,21;ab Lager
 X7R-2,5 100N KOM;1;1;C8;Vielschicht-Kerko 100 nF, 100 V, X7R, RM 2,5;0,05;0,05;ab Lager
-JST XH6P BU;2;2;Kabel Gehaeuseecken J2, J5;JST XH Buchsengehaeuse 1x6 (XHP-6), Kabelseite;0,15;0,30;begrenzte Stueckzahl
+JST XH7P BU;1;1;Kabel Gehaeuseecke links J2;JST XH Buchsengehaeuse 1x7 (XHP-7), Kabelseite;0,19;0,19;ab Lager
+JST XH6P BU;1;1;Kabel Gehaeuseecke rechts J5;JST XH Buchsengehaeuse 1x6 (XHP-6), Kabelseite;0,15;0,15;begrenzte Stueckzahl
 JST XH3P BU;6;6;Kabel Potis J3, J4, J6, J7, Drehschalter J8, Reserve-Poti J9;JST XH Buchsengehaeuse 1x3 (XHP-3), Kabelseite;0,09;0,54;ab Lager
 JST XH2P BU;1;1;Kabel LED J10;JST XH Buchsengehaeuse 1x2 (XHP-2), Kabelseite;0,05;0,05;ab Lager
-JST XH1 CKS;40;32;Kabel: 2 x 6 + 6 x 3 + 1 x 2 = 32 Kontakte, 8 Reserve fuer Fehlversuche;JST XH Crimpkontakt (SXH-001T-P0.6), 28-22 AWG;0,04;1,60;ab Lager
+JST XH1 CKS;40;33;Kabel: 7 + 6 + 6 x 3 + 2 = 33 Kontakte, 7 Reserve fuer Fehlversuche;JST XH Crimpkontakt (SXH-001T-P0.6), 28-22 AWG;0,04;1,60;ab Lager
 MS 500C;4;4;Gehaeuse: 3-Stufen-Schalter SA, SB (analog) und SC, SD (digital), EIN-AUS-EIN;Miniatur-Kippschalter 1x EIN-AUS-EIN, 6 A / 125 V, Bohrung 6,2 mm (M6x0,75), Loetanschluss;2,99;11,96;ab Lager
-MS 500E;1;1;Gehaeuse: Schulter-Taster links, gefedert (nur eine Seite benutzt);Miniatur-Kippschalter 1x (EIN)-AUS-(EIN) gefedert, 6 A / 125 V, Bohrung 6,2 mm;3,49;3,49;ab Lager
+MS 500E;1;1;Gehaeuse: Schulter-Taster links, gefedert, beide Richtungen (J2 Pin 4 und 7);Miniatur-Kippschalter 1x (EIN)-AUS-(EIN) gefedert, 6 A / 125 V, Bohrung 6,2 mm;3,49;3,49;ab Lager
 DS 1;1;1;Gehaeuse: Drehschalter Modellwahl J8, 12 Stellungen;Stufen-Drehschalter Lorlin, 1 Pol x 12 Stellungen, Loetoesen, Achse 6 mm, Raste verstellbar;3,28;3,28;ab Lager
 PO6M-LIN 10K;1;1;Gehaeuse: Reserve-Poti S1 (bei Lieferfrist: PO6M-LIN 4,7K nehmen, gleicher Code);Drehpotentiometer 10 kOhm linear, Achse 6 mm, Mono;2,15;2,15;lieferbar ab 21.12.2026
 KNEBEL 20-6 SW;1;1;Gehaeuse: Zeigerknopf fuer den Drehschalter;Knebelknopf mit Markierung, D 20 mm, Achse 6 mm, schwarz;2,70;2,70;ab Lager

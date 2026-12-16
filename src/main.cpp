@@ -7,7 +7,8 @@
 namespace pins = config::pins;
 namespace sticks = config::thresholds::sticks;
 
-#define DEBUG false //Debug Variable for Logging
+#define DEBUG false //Debug Variable for Logging. true: Serial auf USB; dann ist D1/TX kein Eingang mehr,
+                    //der Schulter-Taster darf in Richtung 1 nicht benutzt werden (R6 begrenzt den Strom).
 
 //Radio - Pins NRF24
 RF24 radio(pins::CE, pins::CSN); // CE, CSN
@@ -28,7 +29,7 @@ struct Data_Package {
   uint8_t  sc;
   uint8_t  sd;
 
-  uint8_t  lz;      // Schulter links (Taster): 1 = gedrueckt
+  uint8_t  lz;      // Schulter links (Taster, gefedert): 0 = Richtung 1, 1 = Mitte, 2 = Richtung 2
   uint8_t  rz;      // Schulter rechts: 1 = eingeschaltet
 };
 //Datenpacket als "data" festlegen
@@ -93,14 +94,18 @@ void debugInputs(const String msg) {
 //SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP SETUP
 //----------------------------------------------------------------
 void setup() {
-  Serial.begin(9600);
-  Serial.println();
-  Serial.println("Program: RC-Transmitter");
-  Serial.println("Setup - Start");
+  //Serial nur im Debug-Build: im Normalbetrieb ist D1/TX der Eingang fuer den Schulter-Taster
+  if (DEBUG) {
+    Serial.begin(9600);
+    Serial.println();
+    Serial.println("Program: RC-Transmitter");
+    Serial.println("Setup - Start");
+  }
 
   pinMode(pins::SWITCH_SC1, INPUT_PULLUP);
   pinMode(pins::SWITCH_SC2, INPUT_PULLUP);
-  pinMode(pins::SWITCH_L, INPUT_PULLUP);
+  pinMode(pins::SWITCH_L1, INPUT_PULLUP);
+  pinMode(pins::SWITCH_L2, INPUT_PULLUP);
   pinMode(pins::SWITCH_SD1, INPUT_PULLUP);
   pinMode(pins::SWITCH_SD2, INPUT_PULLUP);
   pinMode(pins::SWITCH_R, INPUT_PULLUP);
@@ -109,13 +114,15 @@ void setup() {
 
   //Radio Starten
   bool init_status = radio.begin();
-  Serial.print("Radio Initialization: ");
-  Serial.println(init_status ? "Success" : "Failed");
+  if (DEBUG) {
+    Serial.print("Radio Initialization: ");
+    Serial.println(init_status ? "Success" : "Failed");
+  }
 
   radio.setPALevel(RF24_PA_MAX);
   radio.stopListening();
 
-  Serial.println("Setup - End");
+  if (DEBUG) Serial.println("Setup - End");
 }
 
 //---------------------------------------------------------------------
@@ -143,7 +150,7 @@ void loop() {
   data.sb = readSwitch3Analog(pins::SWITCH_SB);
   data.sc = readSwitch3Digital(pins::SWITCH_SC1, pins::SWITCH_SC2);
   data.sd = readSwitch3Digital(pins::SWITCH_SD1, pins::SWITCH_SD2);
-  data.lz = readButton(pins::SWITCH_L);
+  data.lz = readSwitch3Digital(pins::SWITCH_L1, pins::SWITCH_L2);
   data.rz = readButton(pins::SWITCH_R);
 
   if (DEBUG) debugInputs("Raw Input");

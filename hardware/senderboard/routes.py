@@ -19,7 +19,7 @@ Unterseite:
   - VIN: D1 -> rechte Kante hoch -> quer (VIN_Y) -> Via -> oben auf x 30,12 runter zu Nano Pad 30.
   - das SPI-Kreuzungsfeld unter der nRF-Buchse (die gespiegelte Buchse dreht die Pinfolge um).
 Oberseite: SPI im Kanal, D3/D6 zwischen den Leisten hoch, +5 V beide Kanten mit Stichen, rechte Poti-Signale,
-  linke Digitalsignale J2 -> Nano, D10 -> R5 -> J10, Teiler R1..R4, 3,3 V RF.
+  linke Digitalsignale J2 -> Nano (D1 ueber R6), D10 -> R5 -> J10, Teiler R1..R4, 3,3 V RF.
 """
 
 
@@ -62,17 +62,18 @@ def define(m):
     # +5 V vom Nano: unten nach links unter dem Nano, senkrecht hoch, Band nach links und nach rechts
     # (unter den nRF-Pads nach rechts an der Buchse vorbei: zwischen den Buchsenspalten passt keine 0,5-mm-Bahn)
     r("+5V", "U1.27", (UX["+5V"], ny(27)), (UX["+5V"], m.V5_JOG_Y), (m.V5_JOG_X, m.V5_JOG_Y),
-      (m.V5_JOG_X, BY["+5V"]), (m.VIA_5V_L, BY["+5V"]), "V", (EDGE_L, BY["+5V"]), layer="B")
+      (m.V5_JOG_X, BY["+5V"]), (m.BAND_L_X, BY["+5V"]), (m.BAND_L_X, m.BAND_L_Y), (m.VIA_5V_L, m.BAND_L_Y), "V",
+      (EDGE_L, m.BAND_L_Y), layer="B")
     r("+5V", (m.V5_JOG_X, BY["+5V"]), (m.VIA_5V_R, BY["+5V"]), "V", (EDGE_R, BY["+5V"]), layer="B")
     # links (oben): Kante runter, Stiche zu Pin 2 der Stecker; hoch zum Regler
-    r("+5V", (EDGE_L, BY["+5V"]), (EDGE_L, m.Y_S1 + DY), (P2L, m.Y_S1 + DY), "J9.2")
+    r("+5V", (EDGE_L, m.BAND_L_Y), (EDGE_L, m.Y_S1 + DY), (P2L, m.Y_S1 + DY), "J9.2")
     r("+5V", (EDGE_L, m.Y_ECKE_L + 2.5), "J2.2")
     r("+5V", (EDGE_L, m.Y_LY + DY), (P2L, m.Y_LY + DY), "J4.2")
     r("+5V", (EDGE_L, m.Y_LX + DY), (P2L, m.Y_LX + DY), "J3.2")
     r("+5V", (EDGE_L, m.Y_MODELL + DY), (P2L, m.Y_MODELL + DY), "J8.2")
-    r("+5V", (EDGE_L, BY["+5V"]), (EDGE_L, 14.0), "U3.1")                  # LF33: Pin 1 = Eingang
+    r("+5V", (EDGE_L, m.BAND_L_Y), (EDGE_L, 14.0), "U3.1")                 # LF33: Pin 1 = Eingang
     r("+5V", (EDGE_L, 20.5), "C5.1")
-    r("+5V", "R1.2", (m.PLACEMENT["R1"][0] - 2.54, BY["+5V"]), layer="B")  # Teiler SA nach +5 V
+    r("+5V", "R1.2", (m.PLACEMENT["R1"][0] - 2.54, m.BAND_L_Y), layer="B")  # Teiler SA nach +5 V
     # rechts (oben): Kante runter, Stiche zu Pin 2 der Stecker
     r("+5V", (EDGE_R, BY["+5V"]), (EDGE_R, m.Y_RX + DY), (P2R, m.Y_RX + DY), "J6.2")
     r("+5V", (EDGE_R, m.Y_ECKE_R - 2.5), "J5.2")
@@ -89,7 +90,7 @@ def define(m):
           layer="B")
 
     # SA: Band hoch zu J2 Pin 3, Teiler R1/R2 daneben
-    r("A7_SCHALTER_SA", "U1.26", (UX["A7"], ny(26)), (UX["A7"], BY["A7"]), (8.0, BY["A7"]), (8.0, m.Y_ECKE_L + 5.0),
+    r("A7_SCHALTER_SA", "U1.26", (UX["A7"], ny(26)), (UX["A7"], BY["A7"]), (m.SA_X, BY["A7"]), (m.SA_X, m.Y_ECKE_L + 5.0),
       "J2.3", layer="B")
     r("A7_SCHALTER_SA", "J2.3", (7.6, m.Y_ECKE_L + 5.0), (7.6, 34.9), (m.PLACEMENT["R1"][0], 34.9), "R1.1")
     r("A7_SCHALTER_SA", (m.PLACEMENT["R1"][0], 34.9), "R2.1")
@@ -104,8 +105,7 @@ def define(m):
     # Oberseite neben R4
     r("GND", "U1.29", (28.6, ny(29)), layer="B")
     r("GND", (34.0, 35.2), "V", (34.0, 36.4), layer="B")
-    # GND von R2: die Masseflaeche kommt zwischen den Bahnen nicht an R2 heran -> eigene Bahn zu Nano-Pad 4
-    r("GND", "R2.2", (m.PLACEMENT["R2"][0] - 2.54, 39.6), (m.GND_R2_X, 39.6), (m.GND_R2_X, ny(4)), "U1.4")
+    # (R2 Pad 2 haengt ueber die Masseflaeche der Unterseite und die nRF-GND-Via an GND)
     to_left("A5_POTI_LY", 24, "A5", LB["A5"], m.Y_LY, "J4.3")
     to_left("A3_POTI_LX", 22, "A3", LB["A3"], m.Y_LX, "J3.3")
     to_left("A1_MODELL", 20, "A1", LB["A1"], m.Y_MODELL, "J8.3")
@@ -114,9 +114,11 @@ def define(m):
     # =====================================================================
     # Linke Leiste <- J2 (Oberseite): Pins 4, 5, 6 in der Kantenspur runter zu D2, D4, D5
     # =====================================================================
-    r("D2_SC1", "J2.4", (LT["D2"], m.Y_ECKE_L + 7.5), (LT["D2"], ny(5)), "U1.5")
-    r("D4_SC2", "J2.5", (LT["D4"], m.Y_ECKE_L + 10.0), (LT["D4"], ny(7)), "U1.7")
-    r("D5_SW_L", "J2.6", (LT["D5"], m.Y_ECKE_L + 12.5), (LT["D5"], ny(8)), "U1.8")
+    r("SW_L1", "J2.4", (8.3, m.Y_ECKE_L + 7.5), "R6.1")
+    r("D1_SW_L1", "R6.2", (LT["D1"], m.PLACEMENT["R6"][1] + 0.5), (LT["D1"], ny(1)), "U1.1")
+    r("D2_SC1", "J2.5", (LT["D2"], m.Y_ECKE_L + 10.0), (LT["D2"], ny(5)), "U1.5")
+    r("D4_SC2", "J2.6", (LT["D4"], m.Y_ECKE_L + 12.5), (LT["D4"], ny(7)), "U1.7")
+    r("D5_SW_L2", "J2.7", (LT["D5"], m.Y_ECKE_L + 15.0), (LT["D5"], ny(8)), "U1.8")
 
     # =====================================================================
     # Rechte Seite (Oberseite): Poti-Signale vom Nano in Spuren zu den Steckern, SB zu J5 Pin 3 mit Teiler

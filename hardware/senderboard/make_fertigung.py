@@ -175,9 +175,11 @@ def bom():
         rows.append([len(parts), " ".join(p["ref"] for p in parts), val.replace("uF", " µF").replace("nF", " nF"),
                      desc, " / ".join(forms), order, reichelt_text(parts)])
     extra = [
-        ["2", "-", "JST XHP-6", "Kabelseite Gehaeuseecken J2, J5: Gehaeuse XHP-6 + 6 Crimpkontakte SXH-001T-P0.6 "
-         "(oder fertig konfektionierte XH-Kabel); 1 schwarz (GND), 2 rot (+5 V), 3 SA/SB, 4+5 SC/SD, 6 Schulter", "-",
-         "JST XHP-6 + SXH-001T-P0.6"],
+        ["1", "-", "JST XHP-7", "Kabelseite Gehaeuseecke links J2: Gehaeuse XHP-7 + 7 Crimpkontakte SXH-001T-P0.6 "
+         "(oder fertig konfektionierte XH-Kabel); 1 schwarz (GND), 2 rot (+5 V), 3 SA, 4+7 Taster, 5+6 SC", "-",
+         "JST XHP-7 + SXH-001T-P0.6"],
+        ["1", "-", "JST XHP-6", "Kabelseite Gehaeuseecke rechts J5: Gehaeuse XHP-6 + 6 Crimpkontakte SXH-001T-P0.6; "
+         "1 schwarz (GND), 2 rot (+5 V), 3 SB, 4+5 SD, 6 Schulter", "-", "JST XHP-6 + SXH-001T-P0.6"],
         ["6", "-", "JST XHP-3", "Kabelseite Potis J3, J4, J6, J7, Drehschalter J8, Reserve-Poti J9: Gehaeuse XHP-3 + "
          "3 Crimpkontakte SXH-001T-P0.6; Reihenfolge wie Servokabel: Pin 1 schwarz (GND), Pin 2 rot (+5 V), "
          "Pin 3 weiss (Schleifer)", "-", "JST XHP-3 + SXH-001T-P0.6"],
@@ -193,7 +195,8 @@ def bom():
         for i, r in enumerate(rows, 1):
             w.writerow([i] + r)
         for r in extra:
-            art = {"JST XHP-2": "JST XH2P BU", "JST XHP-3": "JST XH3P BU", "JST XHP-6": "JST XH6P BU"}.get(r[2])
+            art = {"JST XHP-2": "JST XH2P BU", "JST XHP-3": "JST XH3P BU", "JST XHP-6": "JST XH6P BU",
+                   "JST XHP-7": "JST XH7P BU"}.get(r[2])
             w.writerow(["+"] + r + ["%sx %s + Kontakte JST XH1 CKS" % (r[0], art) if art else "-"])
     # Gegenprobe: jede Referenz genau einmal
     seen = []

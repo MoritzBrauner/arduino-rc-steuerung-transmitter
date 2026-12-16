@@ -21,6 +21,7 @@ ARTIKEL = {
     "JST XH2P ST": ("JST XH Stiftleiste gerade, 1x2 (B2B-XH-A)", 0.17, "ab Lager"),
     "JST XH3P ST": ("JST XH Stiftleiste gerade, 1x3 (B3B-XH-A)", 0.21, "ab Lager"),
     "JST XH6P ST": ("JST XH Stiftleiste gerade, 1x6 (B6B-XH-A)", 0.27, "ab Lager"),
+    "JST XH7P ST": ("JST XH Stiftleiste gerade, 1x7 (B7B-XH-A)", 0.30, "ab Lager"),
     "1N 5817": ("Schottkydiode 20 V, 1 A, DO-41", 0.05, "ab Lager"),
     "X7R-2,5 100N KOM": ("Vielschicht-Kerko 100 nF, 100 V, X7R, RM 2,5", 0.05, "ab Lager"),
     "RD1C106M05011180": ("Elko radial 10 µF, 16 V, 105 °C, 5 x 11 mm, RM 2", 0.05, "ab Lager"),
@@ -30,6 +31,7 @@ ARTIKEL = {
     "JST XH2P BU": ("JST XH Buchsengehaeuse 1x2 (XHP-2), Kabelseite", 0.05, "ab Lager"),
     "JST XH3P BU": ("JST XH Buchsengehaeuse 1x3 (XHP-3), Kabelseite", 0.09, "ab Lager"),
     "JST XH6P BU": ("JST XH Buchsengehaeuse 1x6 (XHP-6), Kabelseite", 0.15, "begrenzte Stueckzahl"),
+    "JST XH7P BU": ("JST XH Buchsengehaeuse 1x7 (XHP-7), Kabelseite", 0.19, "ab Lager"),
     # Bedienelemente (Kabelseite im Gehaeuse)
     "MS 500C": ("Miniatur-Kippschalter 1x EIN-AUS-EIN, 6 A / 125 V, Bohrung 6,2 mm (M6x0,75), Loetanschluss", 2.99, "ab Lager"),
     "MS 500E": ("Miniatur-Kippschalter 1x (EIN)-AUS-(EIN) gefedert, 6 A / 125 V, Bohrung 6,2 mm", 3.49, "ab Lager"),
@@ -55,7 +57,7 @@ BAUTEIL = {
     "U2": [("MPE 094-2-008", 1)],
     "U3": [("LF33ABV", 1)],
     "J1": [("MKDS 1,5 2 5,08", 1)],
-    "J2": [("JST XH6P ST", 1)], "J5": [("JST XH6P ST", 1)],
+    "J2": [("JST XH7P ST", 1)], "J5": [("JST XH6P ST", 1)],
     "J3": [("JST XH3P ST", 1)], "J4": [("JST XH3P ST", 1)],
     "J6": [("JST XH3P ST", 1)], "J7": [("JST XH3P ST", 1)],
     "J8": [("JST XH3P ST", 1)], "J9": [("JST XH3P ST", 1)],
@@ -66,21 +68,22 @@ BAUTEIL = {
     "C7": [("KA-A 100U 16", 1)],
     "R1": [("METALL 10,0K", 1)], "R2": [("METALL 10,0K", 1)],
     "R3": [("METALL 10,0K", 1)], "R4": [("METALL 10,0K", 1)],
-    "R5": [("METALL 1,00K", 1)],
+    "R5": [("METALL 1,00K", 1)], "R6": [("METALL 1,00K", 1)],
 }
 
 # Kabelseite: (Artikel-Nr., Bedarf, Bestellmenge, Zweck)
 KABEL = [
-    ("JST XH6P BU", 2, 2, "Kabel Gehaeuseecken J2, J5"),
+    ("JST XH7P BU", 1, 1, "Kabel Gehaeuseecke links J2"),
+    ("JST XH6P BU", 1, 1, "Kabel Gehaeuseecke rechts J5"),
     ("JST XH3P BU", 6, 6, "Kabel Potis J3, J4, J6, J7, Drehschalter J8, Reserve-Poti J9"),
     ("JST XH2P BU", 1, 1, "Kabel LED J10"),
-    ("JST XH1 CKS", 32, 40, "Kabel: 2 x 6 + 6 x 3 + 1 x 2 = 32 Kontakte, 8 Reserve fuer Fehlversuche"),
+    ("JST XH1 CKS", 33, 40, "Kabel: 7 + 6 + 6 x 3 + 2 = 33 Kontakte, 7 Reserve fuer Fehlversuche"),
 ]
 
 # Bedienelemente im Gehaeuse: (Artikel-Nr., Bedarf, Bestellmenge, Zweck). Nicht aus design.PARTS.
 BEDIENELEMENTE = [
     ("MS 500C", 4, 4, "3-Stufen-Schalter SA, SB (analog) und SC, SD (digital), EIN-AUS-EIN"),
-    ("MS 500E", 1, 1, "Schulter-Taster links, gefedert (nur eine Seite benutzt)"),
+    ("MS 500E", 1, 1, "Schulter-Taster links, gefedert, beide Richtungen (J2 Pin 4 und 7)"),
     ("DS 1", 1, 1, "Drehschalter Modellwahl J8, 12 Stellungen"),
     ("METALL 1,00K", 11, 12, "Widerstandskette 11 x 1k am Drehschalter (1 Reserve; ab 10 Stueck guenstiger)"),
     ("PO6M-LIN 10K", 1, 1, "Reserve-Poti S1 (bei Lieferfrist: PO6M-LIN 4,7K nehmen, gleicher Code)"),

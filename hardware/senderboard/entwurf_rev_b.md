@@ -16,7 +16,7 @@ Nicht Ziel: Telemetrie, Akkumessung, Summer, Display. Kein Port-Expander, kein z
 | Element | Lage im Gehäuse | Anschluss |
 |---|---|---|
 | 2 Stickpotis links, 2 rechts | wie bisher | A3 LX, A5 LY, A2 RX, A4 RY |
-| Schulterschalter links, gefedert (Taster) | Oberkante links | D5 (`SW_L`) |
+| Schulterschalter links, gefedert (Taster), beide Richtungen | Oberkante links | D1 über R6 (`SWITCH_L1`, TX nur im Debug) + D5 (`SWITCH_L2`) |
 | Schulterschalter rechts, rastend | Oberkante rechts | D6 (`SW_R`) |
 | 3-Stufen-Schalter SA (analog) | oben links, inneres Loch | A7, Teiler 2 × 10k auf dem Board |
 | 3-Stufen-Schalter SB (analog) | oben rechts, inneres Loch | A6, Teiler 2 × 10k auf dem Board |
@@ -38,7 +38,7 @@ Ein Stecker je Gehäuseecke statt je Schalter, weil zwölf Einzelstecker nicht a
 
 | Ref | Name | Pins | Belegung |
 |---|---|---|---|
-| J2 | ECKE L | 6, stehend an der linken Kante, Pin 1 oben | 1 − · 2 + · 3 SA · 4 SC1 · 5 SC2 · 6 SW_L |
+| J2 | ECKE L | 7, stehend an der linken Kante, Pin 1 oben | 1 − · 2 + · 3 SA · 4 Taster 1 · 5 SC1 · 6 SC2 · 7 Taster 2 |
 | J5 | ECKE R | 6, stehend an der rechten Kante, Pin 1 unten | 1 − · 2 + · 3 SB · 4 SD1 · 5 SD2 · 6 SW_R |
 | J3/J4/J6/J7 | Potis | 3 wie bisher | − + S |
 | J8 | MODELL | 3 | − + S |

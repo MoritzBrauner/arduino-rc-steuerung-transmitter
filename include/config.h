@@ -31,10 +31,12 @@ namespace config {
         constexpr uint8_t SWITCH_SA = 7;    // A7 3-Stufen links, 0 / 2,5 / 5 V
 
         // Schalter gegen GND, INPUT_PULLUP: gedrueckt = LOW
+        constexpr uint8_t SWITCH_L1 = 1;    // D1/TX Schulter-Taster links, Richtung 1 (ueber R6 1k);
+                                            //   deshalb kein Serial im Normalbetrieb, Upload nur in Mittelstellung
         constexpr uint8_t SWITCH_SC1 = 2;   // D2 3-Stufen links, Kontakt 1
         constexpr uint8_t SWITCH_SD2 = 3;   // D3 3-Stufen rechts, Kontakt 2
         constexpr uint8_t SWITCH_SC2 = 4;   // D4 3-Stufen links, Kontakt 2
-        constexpr uint8_t SWITCH_L = 5;     // D5 Schulter-Taster links
+        constexpr uint8_t SWITCH_L2 = 5;    // D5 Schulter-Taster links, Richtung 2
         constexpr uint8_t SWITCH_R = 6;     // D6 Schulterschalter rechts
         constexpr uint8_t SWITCH_SD1 = 9;   // D9 3-Stufen rechts, Kontakt 1
 

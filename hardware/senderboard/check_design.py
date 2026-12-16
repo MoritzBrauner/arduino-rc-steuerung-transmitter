@@ -160,8 +160,14 @@ def main():
         if mode != "INPUT_PULLUP":
             fail("%s: pinMode %s, die Platine hat keinen Widerstand -> INPUT_PULLUP noetig" % (sw, mode))
         net = padnet[("U1", str(design.PIN_MAP[sw][1]))]
-        if any(r.startswith("R") for r, _ in design.NETS[net]):
-            fail("%s (%s): Widerstand im Netz, aber Schalter wird mit Pull-up gelesen" % (sw, net))
+        for r, pd in design.NETS[net]:
+            if not r.startswith("R"):
+                continue
+            other = padnet[(r, "2" if pd == "1" else "1")]
+            if other in ("+5V", "GND"):
+                fail("%s (%s): %s nach %s, aber Schalter wird mit Pull-up gelesen" % (sw, net, r, other))
+            else:
+                print("   %s: %s in Reihe (Schutz, anderes Ende %s)" % (sw, r, other))
     print("   digitalRead %s: pinMode INPUT_PULLUP, kein Widerstand auf der Platine OK" % ", ".join(sorted(cpp["digital"])))
     for net, r5, rg in design.DIVIDERS:
         pins_ = design.NETS[net]
