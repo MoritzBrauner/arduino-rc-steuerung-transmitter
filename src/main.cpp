@@ -31,11 +31,11 @@ Data_Package data;
 //Helper Function to Constrain input between upper and lower limit 
 //(ignore any inputs that are strange)
 void normalizeInput(uint16_t &input, const Stick_axis &limits) { 
-  input = constrain(input, limits.lower, limits.upper);
+  input = constrain(input, limits.low, limits.high);
 }
 
 void mapFrom0To1024(uint16_t &input, const Stick_axis &limits) {
-  input = map(input, limits.lower, limits.upper, 0, 1023); 
+  input = map(input, limits.low, limits.high, 0, 1023); 
 }
 
 //Debug Logging
