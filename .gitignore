@@ -3,3 +3,10 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+
+# JetBrains IDE (CLion)
+.idea/
+
+# FreeCAD-Backups
+*.FCBak
+*.FCStd1
