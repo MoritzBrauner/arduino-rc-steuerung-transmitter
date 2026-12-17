@@ -180,20 +180,35 @@ die Menge setzen. Vor dem Bestellen prüfen, ob jede Zeile noch „ab Lager" ist
 - Die Liste hat drei Teile: Platine (aus `design.py`), Kabelseite der Stecker (`KABEL`) und die
   Bedienelemente im Gehäuse (`BEDIENELEMENTE`, Spalte Verwendung „Gehäuse: …"): 4 × Kippschalter
   EIN-AUS-EIN `MS 500C` (SA–SD), Schulter-Taster `MS 500E`, Drehschalter `DS 1` (Lorlin, 1×12
-  Stellungen) mit 11 × `METALL 1,00K`, Reserve-Poti `PO6M-LIN 10K`, Knebelknopf
-  `KNEBEL 20-6 SW`, Potiknopf `KNOPF 14M-6 SW`, LED `5634G3C-KSA-A` und Litze 0,14 mm² in sechs
-  Farben (`LITZE SW/RT/WS/GE/GN/BL`, passt in die XH-Crimpkontakte).
+  Stellungen) mit 11 × `METALL 1,00K` und LED `5634G3C-KSA-A`.
 - Vor dem Bestellen am Gehäuse messen: Die Kippschalter brauchen 6,2 mm Bohrung (M6×0,75), der
   Drehschalter eine 10-mm-Bohrung, Poti 7 mm. Der DS 1 hat eine verstellbare Raste: Standard sind
   alle 12 Stellungen frei, so lassen. Ist das Original-Schulterschalterloch kleiner oder der
   Hebel zu kurz, passt ein anderer Hebelschalter; MS 500 hat einen 13-mm-Hebel.
 - Nicht enthalten: Arduino Nano und Funkmodul (vorhanden), Schulterschalter rechts (vorhanden),
-  Stickpotis (im Gehäuse), Akku, Schrumpfschlauch und die Befestigung H1–H2 (Schrauben und
-  Abstandshalter je nach Gehäuse).
+  Stickpotis (im Gehäuse), Reserve-Poti S1 (10k linear, Achse 6 mm, anderweitig besorgen; bei
+  Reichelt wäre es `PO6M-LIN 10K`), Knöpfe für Drehschalter und Poti (3D-Druck, Achse 6 mm), Litze
+  (vorhanden, 0,14–0,33 mm² passt in die XH-Crimpkontakte), Akku, Schrumpfschlauch und die
+  Befestigung H1–H2 (Schrauben und Abstandshalter je nach Gehäuse).
 - Die Crimpkontakte brauchen eine Crimpzange für JST XH. Ohne Zange fertig konfektionierte XH-Kabel nehmen.
 - Die Nummern stehen in `reichelt.py`. Kommt in `design.py` ein Bauteil dazu oder fällt eines weg, bricht
   `make_fertigung.py` ab, bis `reichelt.py` wieder passt. Ein geänderter Wert muss dort von Hand
   nachgezogen werden.
+
+### Alternativ: Mouser
+
+`fertigung/mouser_warenkorb.csv` ist dieselbe Liste mit Mouser-Nummern (aus `mouser.py`, Stand im
+Spaltenkopf), für den Fall, dass Reichelt nicht liefert. Hochladen bei Mouser unter *Bestellen → BOM-Tool*,
+dort die Spalten „Artikelnummer" als Mouser-Nr. und „Menge" zuordnen. Versandkostenfrei ab 75 €, darunter
+ca. 20 €. Unterschiede zur Reichelt-Liste:
+
+- **Kippschalter E-Switch 100-Serie**: Gewinde 1/4-40, also 6,4 mm Bohrung statt 6,2 mm (M6). Hebel 10,4 mm.
+  Die Serie gibt es laut Mouser-Filter auch mit M6×0,75, die Teilenummer dafür ist nicht geprüft.
+- **Elkos**: 100 µF statt 10 µF an C5/C6 (gleiche Bauform 5 × 11 mm, RM 2; der LF33 verträgt das), weil
+  ein 10-µF-Typ in dieser Bauform nicht prüfbar war.
+- **Drehschalter Lorlin CK1029** (= Reichelt DS 1) ist bei Mouser erst ab 27.01.2027 lieferbar. Ab Lager gibt
+  es nur den Grayhill 56P30-01A12N für 32,57 €.
+- Buchsenleisten 1×15 am Stück (Samtec SSW-115) statt 1×10 + 1×5.
 
 ## Löten
 
@@ -246,14 +261,14 @@ Auf dem Mac:
 
 Einzelschritte: `make_footprints.py` (eigene Footprints), `make_sch.py` + `check_sch.py` (Schaltplan,
 ERC, Netzliste, PDF), `make_pcb.py` (Platine), `check_design.py` (Vergleich mit config.h, main.cpp, Skizze
-und Steckertabelle, Pinbelegungen), `make_fertigung.py` (DRC-Bericht, Gerber, Stückliste, Reichelt-Liste,
+und Steckertabelle, Pinbelegungen), `make_fertigung.py` (DRC-Bericht, Gerber, Stückliste, Reichelt- und Mouser-Liste,
 Druckvorlage, Bilder). Gleiche Eingaben ergeben gleiche Dateien.
 
 | Datei / Ordner | Inhalt |
 |---|---|
 | `design.py` | Bauteile, Netze, Steckerbelegung (einzige Datenquelle) |
 | `routes.py`, `silk.py` | Leiterbahnen (Wegpunkte, von Hand gelegt) und Bestückungsdruck |
-| `reichelt.py` | Reichelt-Artikelnummern, Preise und Lieferbarkeit (von Hand recherchiert, Stand im Kopf) |
+| `reichelt.py`, `mouser.py` | Artikelnummern, Preise und Lieferbarkeit bei Reichelt bzw. Mouser (von Hand recherchiert, Stand im Kopf) |
 | `senderboard.pretty/` | eigene Footprints (Nano-Sockel, nRF-Buchse, XH-Stecker mit größeren Pads) |
-| `fertigung/` | Gerber-ZIP, Bohrdaten, Stückliste, Reichelt-Warenkorb, Positionen, DRC-Bericht, Druckvorlage 1:1 |
+| `fertigung/` | Gerber-ZIP, Bohrdaten, Stückliste, Reichelt- und Mouser-Warenkorb, Positionen, DRC-Bericht, Druckvorlage 1:1 |
 | `render/` | 3D-Ansichten und Bestückungsplan |

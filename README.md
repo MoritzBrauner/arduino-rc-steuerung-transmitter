@@ -64,7 +64,8 @@ Alles, was in einer oberen Gehäuseecke sitzt, hängt an einem gemeinsamen Kabel
 (J2 links, J5 rechts). Die Potis, der Drehschalter, S1 und die LED haben je einen eigenen 3- bzw.
 2-poligen Stecker. Belegung der Stecker, Kabelfarben und Verdrahtung der Widerstandskette:
 [hardware/senderboard/README.md](hardware/senderboard/README.md#stecker). Bauteilliste mit
-Reichelt-Nummern: [hardware/senderboard/fertigung/reichelt_warenkorb.csv](hardware/senderboard/fertigung/reichelt_warenkorb.csv).
+Reichelt-Nummern: [hardware/senderboard/fertigung/reichelt_warenkorb.csv](hardware/senderboard/fertigung/reichelt_warenkorb.csv),
+alternativ mit Mouser-Nummern: [mouser_warenkorb.csv](hardware/senderboard/fertigung/mouser_warenkorb.csv).
 
 ### Senderboard Rev B
 
@@ -186,7 +187,7 @@ in `platformio.ini` eintragen). Einzige Abhängigkeit: `nRF24/RF24`.
 | [platformio.ini](platformio.ini) | Board und Bibliotheken |
 | [hardware/senderboard/README.md](hardware/senderboard/README.md) | Senderboard Rev B: Stecker, Kabelbaum, Löten, Bestellen, Erstinbetriebnahme, KiCad |
 | [hardware/senderboard/entwurf_rev_b.md](hardware/senderboard/entwurf_rev_b.md) | Entwurf und Entscheidungen der Rev B, Routing-Plan |
-| [hardware/senderboard/fertigung/](hardware/senderboard/fertigung/) | Gerber, Bohrdaten, Stückliste, Reichelt-Warenkorb, Druckvorlage 1:1 |
+| [hardware/senderboard/fertigung/](hardware/senderboard/fertigung/) | Gerber, Bohrdaten, Stückliste, Reichelt- und Mouser-Warenkorb, Druckvorlage 1:1 |
 | [hardware/senderboard/render/](hardware/senderboard/render/) | 3D-Ansichten und Bestückungsplan |
 | [hardware/PCB_Skizze.png](hardware/PCB_Skizze.png), [hardware/Skizze_PCB.FCStd](hardware/Skizze_PCB.FCStd) | Ursprüngliche Skizze: Außenmaß und Lage von Nano und Funkmodul im Gehäuse |
 | [hardware/fernbedienung.jpeg](hardware/fernbedienung.jpeg) | Der MTX-47 vor dem Umbau auf Rev B |
@@ -197,6 +198,7 @@ in `platformio.ini` eintragen). Einzige Abhängigkeit: `nRF24/RF24`.
 - [x] Firmware (generisches Paket, Modellwahl, Link-LED), kompiliert
 - [x] Senderboard Rev B entworfen, ERC/DRC sauber, Fertigungsdaten erzeugt
 - [ ] Bohrungen am Gehäuse messen (Kippschalter 6,2 mm, Drehschalter 10 mm, Poti 7 mm), dann Bedienelemente bestellen
+- [ ] Reserve-Poti (10k linear, Achse 6 mm) besorgen, Knöpfe für Drehschalter und Poti drucken
 - [ ] Platine bei JLCPCB bestellen (Papiertest vorher, siehe Senderboard-README)
 - [ ] Platine bestücken, Kabelbäume crimpen, Erstinbetriebnahme
 - [ ] Sticks kalibrieren (`config::thresholds`)

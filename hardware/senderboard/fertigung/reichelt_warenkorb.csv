@@ -22,13 +22,4 @@ JST XH1 CKS;40;33;Kabel: 7 + 6 + 6 x 3 + 2 = 33 Kontakte, 7 Reserve fuer Fehlver
 MS 500C;4;4;Gehaeuse: 3-Stufen-Schalter SA, SB (analog) und SC, SD (digital), EIN-AUS-EIN;Miniatur-Kippschalter 1x EIN-AUS-EIN, 6 A / 125 V, Bohrung 6,2 mm (M6x0,75), Loetanschluss;2,99;11,96;ab Lager
 MS 500E;1;1;Gehaeuse: Schulter-Taster links, gefedert, beide Richtungen (J2 Pin 4 und 7);Miniatur-Kippschalter 1x (EIN)-AUS-(EIN) gefedert, 6 A / 125 V, Bohrung 6,2 mm;3,49;3,49;ab Lager
 DS 1;1;1;Gehaeuse: Drehschalter Modellwahl J8, 12 Stellungen;Stufen-Drehschalter Lorlin, 1 Pol x 12 Stellungen, Loetoesen, Achse 6 mm, Raste verstellbar;3,28;3,28;ab Lager
-PO6M-LIN 10K;1;1;Gehaeuse: Reserve-Poti S1 (bei Lieferfrist: PO6M-LIN 4,7K nehmen, gleicher Code);Drehpotentiometer 10 kOhm linear, Achse 6 mm, Mono;2,15;2,15;lieferbar ab 21.12.2026
-KNEBEL 20-6 SW;1;1;Gehaeuse: Zeigerknopf fuer den Drehschalter;Knebelknopf mit Markierung, D 20 mm, Achse 6 mm, schwarz;2,70;2,70;ab Lager
-KNOPF 14M-6 SW;1;1;Gehaeuse: Knopf fuer das Reserve-Poti;Potentiometerknopf mit Markierung, D 14 mm, Achse 6 mm, schwarz;2,80;2,80;ab Lager
 5634G3C-KSA-A;2;1;Gehaeuse: Link-LED J10 (1 Reserve);LED 5 mm gruen, 1100 mcd, 90 Grad, klar;0,14;0,28;ab Lager
-LITZE SW;1;1;Gehaeuse: Kabel GND (schwarz), 10 m;Kupferlitze 0,14 mm2, 10 m, schwarz;1,99;1,99;ab Lager
-LITZE RT;1;1;Gehaeuse: Kabel +5 V (rot), 10 m;Kupferlitze 0,14 mm2, 10 m, rot;1,99;1,99;ab Lager
-LITZE WS;1;1;Gehaeuse: Kabel Signal / Schleifer (weiss), 10 m;Kupferlitze 0,14 mm2, 10 m, weiss;1,99;1,99;ab Lager
-LITZE GE;1;1;Gehaeuse: Kabel SC1/SD1 (gelb), 10 m;Kupferlitze 0,14 mm2, 10 m, gelb;1,99;1,99;ab Lager
-LITZE GN;1;1;Gehaeuse: Kabel SC2/SD2 (gruen), 10 m;Kupferlitze 0,14 mm2, 10 m, gruen;1,99;1,99;ab Lager
-LITZE BL;1;1;Gehaeuse: Kabel Schulterschalter (blau), 10 m;Kupferlitze 0,14 mm2, 10 m, blau;1,99;1,99;ab Lager

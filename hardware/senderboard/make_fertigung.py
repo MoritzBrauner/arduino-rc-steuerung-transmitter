@@ -11,6 +11,7 @@ Erzeugt:
   fertigung/stueckliste.csv             Stueckliste (deutsch, mit Bestellhinweisen, ";"-getrennt, UTF-8)
   fertigung/reichelt_warenkorb.csv      Bestellliste Reichelt: Artikel-Nr. + Menge (aus reichelt.py + design.py),
                                         Platine, Kabelseite und Bedienelemente im Gehaeuse
+  fertigung/mouser_warenkorb.csv        dieselbe Liste fuer Mouser (aus mouser.py), fuer das Mouser-BOM-Tool
   fertigung/positionen.csv              Bauteilpositionen (mm, Oberseite)
   fertigung/druckvorlage_1zu1.pdf       Platinenkante, Pad-Umrisse, Bauteilumrisse und Beschriftung 1:1 auf A4
                                         (nur Linien, keine Kupferflaechen -> wenig Tinte) fuer den Papiertest
@@ -34,6 +35,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import design  # noqa: E402
+import mouser  # noqa: E402
 import reichelt  # noqa: E402
 
 PCB = os.path.join(HERE, "senderboard.kicad_pcb")
@@ -316,26 +318,27 @@ def eur(x):
     return ("%.2f" % x).replace(".", ",")
 
 
-def reichelt_csv():
-    """Bestellliste fuer Reichelt: je Artikel-Nr. eine Zeile, Mengen aus den Referenzen in design.PARTS."""
-    out = os.path.join(FERT, "reichelt_warenkorb.csv")
+def shop_csv(shop, name, filename):
+    """Bestellliste fuer einen Shop (Modul wie reichelt.py): je Artikel-Nr. eine Zeile, Mengen aus den
+    Referenzen in design.PARTS."""
+    out = os.path.join(FERT, filename)
     refs = [p["ref"] for p in design.PARTS]
-    fehlt = [r for r in refs if r not in reichelt.BAUTEIL and r not in reichelt.NICHT_BESTELLT]
-    fremd = [r for r in reichelt.BAUTEIL if r not in refs]
-    unbekannt = sorted(({a for lst in reichelt.BAUTEIL.values() for a, _ in lst} |
-                        {a for a, _, _, _ in reichelt.KABEL} |
-                        {a for a, _, _, _ in reichelt.BEDIENELEMENTE}) - set(reichelt.ARTIKEL))
+    fehlt = [r for r in refs if r not in shop.BAUTEIL and r not in shop.NICHT_BESTELLT]
+    fremd = [r for r in shop.BAUTEIL if r not in refs]
+    unbekannt = sorted(({a for lst in shop.BAUTEIL.values() for a, _ in lst} |
+                        {a for a, _, _, _ in shop.KABEL} |
+                        {a for a, _, _, _ in shop.BEDIENELEMENTE}) - set(shop.ARTIKEL))
     if fehlt or fremd or unbekannt:
-        raise SystemExit("reichelt.py passt nicht zu design.py: ohne Artikel %s, unbekannte Referenzen %s, "
-                         "Artikel ohne Daten %s" % (fehlt, fremd, unbekannt))
+        raise SystemExit("%s.py passt nicht zu design.py: ohne Artikel %s, unbekannte Referenzen %s, "
+                         "Artikel ohne Daten %s" % (shop.__name__, fehlt, fremd, unbekannt))
     qty, use = collections.OrderedDict(), {}
-    for ref in sorted(reichelt.BAUTEIL, key=refs.index):
-        for art, n in reichelt.BAUTEIL[ref]:
+    for ref in sorted(shop.BAUTEIL, key=refs.index):
+        for art, n in shop.BAUTEIL[ref]:
             qty[art] = qty.get(art, 0) + n
             use.setdefault(art, []).append(ref if n == 1 else "%s (%dx)" % (ref, n))
     rows = [(a, n, n, " ".join(use[a])) for a, n in qty.items()]
-    rows += [(a, bestellt, bedarf, zweck) for a, bedarf, bestellt, zweck in reichelt.KABEL]
-    rows += [(a, bestellt, bedarf, "Gehaeuse: " + zweck) for a, bedarf, bestellt, zweck in reichelt.BEDIENELEMENTE]
+    rows += [(a, bestellt, bedarf, zweck) for a, bedarf, bestellt, zweck in shop.KABEL]
+    rows += [(a, bestellt, bedarf, "Gehaeuse: " + zweck) for a, bedarf, bestellt, zweck in shop.BEDIENELEMENTE]
     # gleicher Artikel aus mehreren Gruppen (z. B. 1k fuer R5 und die Kette): eine Zeile, Mengen zusammen
     merged = collections.OrderedDict()
     for a, n, bedarf, zweck in rows:
@@ -344,19 +347,32 @@ def reichelt_csv():
             merged[a] = (max(m_n + n - min(m_n, n), m_bedarf + bedarf), m_bedarf + bedarf, m_zweck + " | " + zweck)
         else:
             merged[a] = (n, bedarf, zweck)
+    # Preisstaffeln: Mindestmenge je Artikel (z. B. Widerstaende ab 10 Stueck guenstiger als 4 einzeln)
+    for a, mind in getattr(shop, "MINDESTMENGE", {}).items():
+        if a in merged and merged[a][0] < mind:
+            n, bedarf, zweck = merged[a]
+            merged[a] = (mind, bedarf, zweck + " (Preisstaffel ab %d)" % mind)
     rows = [(a, n, bedarf, zweck) for a, (n, bedarf, zweck) in merged.items()]
     total = 0.0
     with open(out, "w", encoding="utf-8-sig", newline="") as fh:
         w = csv.writer(fh, delimiter=";", lineterminator="\n")
         w.writerow(["Artikelnummer", "Menge", "Bedarf", "Verwendung", "Beschreibung",
-                    "Einzelpreis EUR (Stand %s)" % reichelt.STAND, "Summe EUR",
-                    "Lieferbarkeit (Stand %s)" % reichelt.STAND])
+                    "Einzelpreis EUR (Stand %s)" % shop.STAND, "Summe EUR",
+                    "Lieferbarkeit (Stand %s)" % shop.STAND])
         for art, n, bedarf, zweck in rows:
-            desc, price, avail = reichelt.ARTIKEL[art]
+            desc, price, avail = shop.ARTIKEL[art]
             total += n * price
             w.writerow([art, n, bedarf, zweck, desc, eur(price), eur(n * price), avail])
-    print("Reichelt: %d Artikel, %d Teile, ca. %s EUR (Stand %s, ohne Versand) -> fertigung/reichelt_warenkorb.csv"
-          % (len(rows), sum(r[1] for r in rows), eur(total), reichelt.STAND))
+    print("%s: %d Artikel, %d Teile, ca. %s EUR (Stand %s, ohne Versand) -> fertigung/%s"
+          % (name, len(rows), sum(r[1] for r in rows), eur(total), shop.STAND, filename))
+
+
+def reichelt_csv():
+    shop_csv(reichelt, "Reichelt", "reichelt_warenkorb.csv")
+
+
+def mouser_csv():
+    shop_csv(mouser, "Mouser", "mouser_warenkorb.csv")
 
 
 def main():
@@ -368,6 +384,7 @@ def main():
     positions()
     bom()
     reichelt_csv()
+    mouser_csv()
     druckvorlage()
     renders()
     bestueckungsplan()
