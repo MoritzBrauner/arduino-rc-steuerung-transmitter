@@ -4,6 +4,13 @@
 .vscode/launch.json
 .vscode/ipch
 
+# JetBrains IDE (CLion)
+.idea/
+
+# FreeCAD-Backups
+*.FCBak
+*.FCStd1
+
 # Finder und IntelliJ
 .DS_Store
 .idea/
