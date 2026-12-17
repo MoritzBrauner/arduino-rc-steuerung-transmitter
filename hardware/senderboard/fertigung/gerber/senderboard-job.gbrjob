@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "10.0.8"
     },
-    "CreationDate": "2026-12-10T00:00:00+00:00"
+    "CreationDate": "2026-12-14T00:00:00+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "senderboard",
       "GUID": "73656e64-6572-4626-9f61-72642e6b6963",
-      "Revision": "A"
+      "Revision": "B"
     },
     "Size": {
       "X": 45.0,

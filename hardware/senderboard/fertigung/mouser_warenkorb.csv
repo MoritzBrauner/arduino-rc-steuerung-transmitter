@@ -1,0 +1,24 @@
+﻿Artikelnummer;Menge;Bedarf;Verwendung;Beschreibung;Einzelpreis EUR (Stand 17.12.2026);Summe EUR;Lieferbarkeit (Stand 17.12.2026)
+200-SSW11501TS;2;2;U1 (2x);Samtec SSW-115-01-T-S, Buchsenleiste 2,54 mm, 1x15, gerade, 8,5 mm hoch;1,40;2,80;1.080 ab Lager
+200-SSW10401TD;1;1;U2;Samtec SSW-104-01-T-D, Buchsenleiste 2,54 mm, 2x04, gerade;0,77;0,77;2.997 ab Lager
+511-LF33ABV;1;1;U3;ST LF33ABV, LDO 3,3 V / 0,5 A, TO-220;1,30;1,30;2.043 ab Lager
+863-1N5817G;1;1;D1;onsemi 1N5817G, Schottkydiode 20 V / 1 A, DO-41;0,59;0,59;13.698 ab Lager
+651-1715721;1;1;J1;Phoenix Contact 1715721, MKDS 1,5/2-5,08 Leiterplattenklemme 2-polig;1,03;1,03;8.401 ab Lager
+306-B7BXHALFSNP;1;1;J2;JST B7B-XH-A(LF)(SN), XH Stiftleiste gerade 1x7;0,25;0,25;5.468 ab Lager
+306-B3BXHALFSNP;6;6;J3 J4 J6 J7 J8 J9;JST B3B-XH-A(LF)(SN), XH Stiftleiste gerade 1x3;0,12;0,69;12.784 ab Lager
+306-B6BXHALFSN;1;1;J5;JST B6B-XH-A(LF)(SN), XH Stiftleiste gerade 1x6;0,20;0,20;102.352 ab Lager
+306-B2BXHALFSNP;1;1;J10;JST B2B-XH-A(LF)(SN), XH Stiftleiste gerade 1x2;0,09;0,09;223.011 ab Lager
+603-MFR-25FBF52-10K;10;4;R1 R2 R3 R4 (Preisstaffel ab 10);Yageo MFR-25FBF52-10K, Metallschicht 10 kOhm, 0207, 1 % (Staffel ab 10);0,04;0,37;55.217 ab Lager
+603-MFR-25FBF52-1K;13;13;R5 R6 | Gehaeuse: Widerstandskette 11 x 1k am Drehschalter (2 Reserve);Yageo MFR-25FBF52-1K, Metallschicht 1 kOhm, 0207, 1 % (Staffel ab 10);0,04;0,48;82.431 ab Lager
+667-EEU-FR1C101;2;2;C5 C6;"Panasonic EEU-FR1C101, Elko 100 uF / 16 V, 105 C, 5 x 11 mm, RM 2 (statt 10 uF: gleiche Bauform, LF33 vertraegt mehr; 10 uF / 5x11 war bei Mouser nicht pruefbar)";0,34;0,67;4.495 ab Lager
+667-EEU-FC1C101;1;1;C7;Panasonic EEU-FC1C101, Elko 100 uF / 16 V, 105 C, 6,3 x 11 mm, RM 2,5;0,41;0,41;6.450 ab Lager
+810-FG18X7R1H104KNT6;1;1;C8;TDK FG18X7R1H104KNT06, Kerko 100 nF / 50 V, X7R, RM 2,5;0,23;0,23;20.953 ab Lager
+306-XHP-7;1;1;Kabel Gehaeuseecke links J2;JST XHP-7, XH Buchsengehaeuse 1x7;0,10;0,10;3.655 ab Lager
+306-XHP-6;1;1;Kabel Gehaeuseecke rechts J5;JST XHP-6, XH Buchsengehaeuse 1x6;0,09;0,09;138.285 ab Lager
+306-XHP-3;6;6;Kabel Potis J3, J4, J6, J7, Drehschalter J8, Reserve-Poti J9;JST XHP-3, XH Buchsengehaeuse 1x3;0,09;0,53;204.753 ab Lager
+306-XHP-2;1;1;Kabel LED J10;JST XHP-2, XH Buchsengehaeuse 1x2;0,09;0,09;381.963 ab Lager
+306-SXH-001T-P0.6;40;33;Kabel: 7 + 6 + 6 x 3 + 2 = 33 Kontakte, 7 Reserve fuer Fehlversuche;JST SXH-001T-P0.6, XH Crimpkontakt 22-28 AWG (Staffel ab 25);0,04;1,44;579.599 ab Lager
+612-100-C1111;4;4;Gehaeuse: 3-Stufen-Schalter SA, SB (analog) und SC, SD (digital), EIN-AUS-EIN;E-Switch 100SP3T1B1M1QEH, Kippschalter SPDT EIN-AUS-EIN, Loetoesen, Hebel 10,4 mm, Gewinde 1/4-40 (Bohrung 6,4 mm);4,39;17,56;235 ab Lager
+612-100-D1111;1;1;Gehaeuse: Schulter-Taster links, gefedert, beide Richtungen (J2 Pin 4 und 7);E-Switch 100SP4T1B1M1QEH, Kippschalter SPDT (EIN)-AUS-(EIN) gefedert, Loetoesen, Hebel 10,4 mm, Gewinde 1/4-40 (Bohrung 6,4 mm);3,76;3,76;280 ab Lager
+10SM129;1;1;Gehaeuse: Drehschalter Modellwahl J8, 12 Stellungen;Lorlin CK1029, Drehschalter 1 Pol x 12 Stellungen, Loetoesen, 30 Grad;5,53;5,53;0 ab Lager, 46 erwartet ab 27.01.2027 (Alternative ab Lager: Grayhill 56P30-01A12N, 706-56P30-01A12N, 32,57 EUR)
+604-WP7113GD;2;1;Gehaeuse: Link-LED J10 (1 Reserve);Kingbright WP7113GD, LED 5 mm gruen diffus, 30 mcd (innen ausreichend);0,20;0,41;20.692 ab Lager

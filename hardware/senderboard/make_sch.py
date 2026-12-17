@@ -847,9 +847,9 @@ def build():
         "- Der Regler auf dem Nano macht aus VIN die +5 V fuer Potis, Schalter und den 3,3-V-Regler. USB und Akku gleichzeitig sind erlaubt (Nano trennt USB-5V ueber eine Diode).",
     ])
     blocks["NANO"] = Block("2  Arduino Nano (gesteckt, USB unten)", VBox([P("U1", fields="top")]), notes=[
-        "- Belegung aus include/config.h: A0 LX, A1 LY, A2 Schalter L, A3 RX, A4 RY, A5 Schalter R, D7 CE, D8 CSN.",
+        "- Belegung aus include/config.h: A0 S1, A1 Modell, A2 RX, A3 LX, A4 RY, A5 LY, A6 SB, A7 SA; D1/D5 Taster L, D2/D4 SC, D9/D3 SD, D6 Schulter R, D10 LED, D7 CE, D8 CSN.",
         "- SPI fest im ATmega328P: D11 MOSI, D12 MISO, D13 SCK.",
-        "- Offen (No-Connect): D0/D1 (USB-Seriell), RESET, D2-D6, D9, D10, 3V3, AREF, A6, A7.",
+        "- Offen (No-Connect): D0 (USB-Seriell RX), RESET, 3V3, AREF. D1/TX ist Eingang, Serial nur im Debug-Build.",
     ])
     blocks["RF"] = Block("3  Funkmodul nRF24L01+PA+LNA mit eigenem 3,3-V-Regler", VBox([
         HBox([VBox([P("C5")]), P("U3", fields="top"), VBox([P("C6"), P("C7"), P("C8")])], gap=5.08),
@@ -859,18 +859,22 @@ def build():
         "- C6 10 uF Elko am Ausgang (Datenblatt: 2..10 uF, ESR 0,1..10 Ohm), C7 100 uF und C8 100 nF direkt an der Buchse. Nur 3,3 V an VCC!",
         "- Buchse 2x4 mit Pad-Lage wie das Modul (KiCad PinSocket_2x04 waere gespiegelt). IRQ bleibt offen.",
     ])
-    blocks["POTI"] = Block("4  Potis (JST XH 3-pol.: GND, +5 V, Schleifer)", VBox([
-        H("J3", "C1"), H("J4", "C2"), H("J6", "C3"), H("J7", "C4")]), notes=[
+    blocks["POTI"] = Block("4  Potis und Drehschalter (JST XH 3-pol.: GND, +5 V, Schleifer)", VBox([
+        H("J3", "J4"), H("J6", "J7"), H("J8", "J9")]), notes=[
         "- Potis 5k..10k linear zwischen +5 V und GND (ratiometrisch zur ADC-Referenz AVCC = +5 V).",
         "- Pin-Reihenfolge wie Servokabel: 1 GND schwarz, 2 +5 V rot, 3 Schleifer weiss.",
-        "- C1-C4 100 nF glaetten die Schleiferspannung.",
+        "- J8 Modellwahl: Drehschalter 1x12, Kette 11 x 1k zwischen den Kontakten am Schalter, Kontakt 1 an GND, 12 an +5 V -> 0..5 V in Stufen von 0,45 V (Modell 0..11).",
+        "- J9 Reserve-Poti S1 (roh uebertragen).",
     ])
-    blocks["SW"] = Block("5  Schalter Z-Achse (JST XH 2-pol.: +5 V, Signal)", VBox([
-        H("J2", "R1"), H("J5", "R2")]), notes=[
-        "- Schalter schaltet +5 V (rot) auf das Signal (weiss): geschlossen = HIGH.",
-        "- R1/R2 10k Pull-down: offen = LOW (main.cpp liest mit digitalRead ohne internen Pull-up).",
+    blocks["SW"] = Block("5  Schalter je Gehaeuseecke (JST XH 6-pol.) und Link-LED", VBox([
+        H("J2", "R1", "R2", "R6"), H("J5", "R3", "R4"), H("J10", "R5")]), notes=[
+        "- J2 links (7-pol.): 1 GND, 2 +5 V, 3 SA Mittelkontakt (Aussenkontakte an +5 V und GND), 4 und 7 Schulter-Taster (EIN)-AUS-(EIN) gegen GND, 5+6 SC 3-Stufen-Schalter gegen GND. Pin 4 geht ueber R6 1k an D1/TX: Serial nur im Debug-Build.",
+        "- J5 rechts (6-pol.): 1 GND, 2 +5 V, 3 SB Mittelkontakt, 4+5 SD 3-Stufen-Schalter gegen GND, 6 Schulter-Kippschalter gegen GND.",
+        "- R1/R2 und R3/R4 10k: Teiler am Mittelkontakt, Mittelstellung = 2,5 V (0 / 2,5 / 5 V).",
+        "- Digitale Schalter: main.cpp liest mit INPUT_PULLUP, geschlossen = LOW. Kein Widerstand auf der Platine.",
+        "- J10 Link-LED optional: Anode ueber R5 1k an D10, Kathode an GND.",
     ])
-    blocks["MECH"] = Block("6  Befestigung (optional)", VBox([H("H1", "H2", "H3")]))
+    blocks["MECH"] = Block("6  Befestigung (optional)", VBox([H("H1", "H2")]))
     cols = [Column([blocks["PWR"], blocks["RF"]]),
             Column([blocks["NANO"]]),
             Column([blocks["POTI"], blocks["SW"], blocks["MECH"]])]

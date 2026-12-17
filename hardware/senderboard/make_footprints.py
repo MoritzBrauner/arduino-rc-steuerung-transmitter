@@ -34,7 +34,8 @@ def _kicad_share():
     la = os.environ.get("LOCALAPPDATA", "")
     if la:
         cands.append(os.path.join(la, "Programs", "KiCad", "10.0", "share", "kicad"))
-    cands += [r"C:\Program Files\KiCad\10.0\share\kicad", "/usr/share/kicad"]
+    cands += [r"C:\Program Files\KiCad\10.0\share\kicad", "/usr/share/kicad",
+              "/Applications/KiCad/KiCad.app/Contents/SharedSupport"]
     for c in cands:
         if c and os.path.isdir(os.path.join(c, "footprints")):
             return c
@@ -248,7 +249,7 @@ def main():
         "Arduino_Nano_Sockel": make_nano(),
         "nRF24L01_PA_LNA_Buchse_2x04": make_nrf(),
     }
-    for n in (2, 3):
+    for n in design.XH_SIZES:
         name = "JST_XH_B%dB-XH-A_1x%02d_P2.50mm_Vertical" % (n, n)
         out[name] = copy_fp("Connector_JST", name, [("(size 1.7 1.95)", "(size 1.8 2)"), ("(size 1.7 2)", "(size 1.8 2)")],
                             "- Kopie mit Pads 1.8x2.0 (Restring 0.4)")
